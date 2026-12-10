@@ -1,16 +1,100 @@
-# React + Vite
+# Imitation Jewellery Wholesale Website
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A wholesale catalogue website for an imitation jewellery business based in India.
+The business starts by selling in bulk lots within India, with the long-term goal of **exporting worldwide**.
 
-Currently, two official plugins are available:
+## Why a catalogue + inquiry site (not a normal store)?
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+New buyers rarely pay online for a large lot from a seller they don't know yet. So instead of cart and checkout, this site works like this:
 
-## React Compiler
+1. A buyer browses the catalogue and sees the MOQ (minimum order quantity), lot size, and price range.
+2. The buyer adds products to an **inquiry basket** and sends a quote request.
+3. The owner receives the inquiry (database + email alert), replies, negotiates, and sends samples.
+4. Payment happens outside the site (bank transfer or advance). Online payments come in a later phase.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Features
 
-## Expanding the ESLint configuration
+### Buyer side
+- Product catalogue with search, filters (category, material), and sorting
+- Product pages with images, MOQ, lot size, and price range
+- Inquiry basket and inquiry form (name, company, country, phone, email, message)
+- WhatsApp button with a pre-filled message
+- Trust pages: About, sample policy, how to order, contact, privacy, terms
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Owner side (admin panel at `/admin`)
+- Add, edit, hide, and delete products, with image upload
+- Inquiry management with status tracking: New, Contacted, Sample sent, Won, Lost
+- Stats: inquiries over time, most inquired products, buyer countries, status counts
+
+### Later (Phase 2)
+Buyer accounts, wishlist, cart and Razorpay for sample orders, orders and stock management, coupons, sales stats, and export features (multi-currency, international payments).
+
+## Tech stack
+
+| Area | Tool |
+|------|------|
+| Framework | Next.js (App Router) + TypeScript |
+| Styling | Tailwind CSS |
+| Animation | GSAP |
+| Database, Auth, Storage | Supabase (Postgres) |
+| Email | Resend |
+| Charts | Recharts |
+| Hosting | Vercel + Supabase |
+| Phase 2 payments | Razorpay |
+
+## Getting started
+
+```bash
+# 1. Clone the repo
+git clone <repo-url>
+cd <project-folder>
+
+# 2. Install packages
+npm install
+
+# 3. Create your environment file (see below)
+#    .env.local is NOT in git, so create it by hand
+
+# 4. Start the dev server
+npm run dev
+```
+
+Open http://localhost:3000.
+
+### Environment variables
+
+Create a `.env.local` file in the project root:
+
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+RESEND_API_KEY=
+OWNER_EMAIL=
+```
+
+Never commit `.env.local` and never share these keys. Make sure it is listed in `.gitignore`.
+
+## How this project is built
+
+The project is built one step at a time, following the build order in [CLAUDE.md](./CLAUDE.md), using Claude Code.
+
+For each step: plan first, then build only that step, test it, and commit.
+
+Git workflow:
+- `main` always works. Never commit directly to it.
+- One branch per step, such as `feat/catalogue-page`.
+- Merge into `main` only after the step is tested.
+
+## Build phases
+
+1. **Foundation:** project setup, Supabase connection, product tables
+2. **Catalogue:** catalogue page, search and filters, product detail page
+3. **Inquiry system:** inquiry basket, inquiry form, email alerts, WhatsApp button, spam protection
+4. **Admin panel:** admin login, product management, inquiry management, stats
+5. **Trust and launch:** trust pages, polish and SEO, deployment
+6. **Phase 2:** accounts, wishlist, cart and Razorpay, orders, coupons, export features
+
+## Current status
+
+Step 1: project setup (update as the project progresses).
