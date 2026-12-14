@@ -67,8 +67,8 @@ Create a `.env.local` file in the project root:
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+SUPABASE_SECRET_KEY=
 RESEND_API_KEY=
 OWNER_EMAIL=
 ```
@@ -97,4 +97,4 @@ Git workflow:
 
 ## Current status
 
-Step 1: project setup (update as the project progresses).
+Step 2: Supabase connection (update as the project progresses).
