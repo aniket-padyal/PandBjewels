@@ -9,9 +9,11 @@ const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 // Fail early with a clear message instead of a confusing error later.
 if (!url || !publishableKey) {
   throw new Error(
-    "Missing Supabase settings. Add NEXT_PUBLIC_SUPABASE_URL and " +
-      "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to .env.local (see .env.example), " +
-      "then restart `npm run dev`.",
+    "Missing Supabase settings: NEXT_PUBLIC_SUPABASE_URL and " +
+      "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. " +
+      "Locally: add them to .env.local (see .env.example) and restart `npm run dev`. " +
+      "On Vercel: add them in Settings → Environment Variables for this environment " +
+      "(Production / Preview), then redeploy.",
   );
 }
 
