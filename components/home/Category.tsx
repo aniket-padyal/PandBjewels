@@ -1,4 +1,4 @@
-import { category } from "../../data/constants";
+import { category } from "@/lib/constants";
 
 const Category = () => {
   return (
@@ -7,7 +7,7 @@ const Category = () => {
 
       <div className="container mx-auto flex justify-around items-center  ">
         {category.map((item) => (
-          <div  className="w-75 h-95 ">
+          <div key={item.heading} className="w-75 h-95 ">
             <img
               src={item.imgLink}
               alt="jewellery-img"

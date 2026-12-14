@@ -1,10 +1,10 @@
-import { NAVBAR } from "../../data/constants";
+import { NAVBAR } from "@/lib/constants";
 
 const Navbar = () => {
   return (
     <nav className="fixed top-0 w-full px-4 sm:px-8 py-3 flex justify-between items-center z-3 text-[#E8E2D0]  ">
       <div className="nav-logo">
-        <h1 href="#" className="text-3xl sm:text-4xl cursor-pointer ">
+        <h1 className="text-3xl sm:text-4xl cursor-pointer ">
           Ani e&i
         </h1>
       </div>

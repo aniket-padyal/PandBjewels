@@ -1,4 +1,4 @@
-import { PRODUCTS } from "../../data/constants";
+import { PRODUCTS } from "@/lib/constants";
 
 const ProductCard = () => {
   return (

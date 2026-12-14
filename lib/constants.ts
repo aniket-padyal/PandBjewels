@@ -1,10 +1,12 @@
-const NAVBAR = [
+import type { CategoryItem, DemoProduct, NavItem, WhyItem } from "@/types";
+
+const NAVBAR: NavItem[] = [
   { id: 1, label: "Work" },
   { id: 2, label: "Catalogue" },
   { id: 3, label: "About" },
 ];
 
-const whyDiscription = [
+const whyDiscription: WhyItem[] = [
   {
     heading: "01.Designed to last",
     info: "Advanced anti-tarnish coating and durable alloy bases ensure long-lasting luster.",
@@ -19,7 +21,7 @@ const whyDiscription = [
   },
 ];
 
-const category = [
+const category: CategoryItem[] = [
   // {
   //   imgLink:
   //     "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaJhCJ5Wj6TKyRCZv7Xc3ildCIwi1EW21rJryJfro_Xg&s=10",
@@ -37,7 +39,7 @@ const category = [
   },
 ];
 
-const PRODUCTS = [
+const PRODUCTS: DemoProduct[] = [
   // Bangles
   // {
   //   id: 1,
