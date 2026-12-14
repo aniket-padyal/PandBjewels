@@ -1,4 +1,4 @@
-import { whyDiscription } from "../../data/constants";
+import { whyDiscription } from "@/lib/constants";
 
 const WhyChoose = () => {
   return (

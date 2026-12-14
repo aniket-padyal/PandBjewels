@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
-@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
-
-:root {
-  --heading-font: "Instrument Serif", serif;
-  --body-font: "Inter", sans-serif;
-}
+/*
+  Fonts are loaded with next/font in app/layout.tsx.
+  It sets these two CSS variables on <html>:
+    --heading-font  (Instrument Serif)
+    --body-font     (Inter)
+*/
 
 @layer utilities {
   .backface-hidden {

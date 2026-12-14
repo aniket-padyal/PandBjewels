@@ -1,4 +1,5 @@
-import React from "react";
+// <Link> renders a normal <a> tag, but moves between pages without a full reload
+import Link from "next/link";
 
 const Footer = () => {
   return (
@@ -7,10 +8,10 @@ const Footer = () => {
         <h1 className="text-2xl font-semibold text-white">Ani e&i</h1>
 
         <nav className="flex gap-6 text-sm">
-          <a href="/" className="hover:text-white transition-colors">Home</a>
-          <a href="/shop" className="hover:text-white transition-colors">Shop</a>
-          <a href="/about" className="hover:text-white transition-colors">About</a>
-          <a href="/contact" className="hover:text-white transition-colors">Contact</a>
+          <Link href="/" className="hover:text-white transition-colors">Home</Link>
+          <Link href="/shop" className="hover:text-white transition-colors">Shop</Link>
+          <Link href="/about" className="hover:text-white transition-colors">About</Link>
+          <Link href="/contact" className="hover:text-white transition-colors">Contact</Link>
         </nav>
       </div>
 

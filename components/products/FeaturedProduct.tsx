@@ -1,6 +1,6 @@
 
-// import { PRODUCTS } from "../../data/constants";
-import ProductCard from "../common/ProductCard";
+// import { PRODUCTS } from "@/lib/constants";
+import ProductCard from "@/components/common/ProductCard";
 
 const FeaturedProduct = () => {
   return (
