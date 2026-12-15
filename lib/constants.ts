@@ -1,9 +1,9 @@
 import type { CategoryItem, DemoProduct, NavItem, WhyItem } from "@/types";
 
 const NAVBAR: NavItem[] = [
-  { id: 1, label: "Work" },
-  { id: 2, label: "Catalogue" },
-  { id: 3, label: "About" },
+  { id: 1, label: "Work", href: "#" },
+  { id: 2, label: "Catalogue", href: "/products" },
+  { id: 3, label: "About", href: "#" },
 ];
 
 const whyDiscription: WhyItem[] = [
