@@ -39,6 +39,24 @@ export type CatalogueProduct = Product & {
   mainImage: Pick<ProductImage, "image_url" | "alt_text"> | null;
 };
 
+// The ways the catalogue can be sorted (used in the URL as ?sort=...)
+export type SortOption = "default" | "price-asc" | "price-desc" | "newest";
+
+// The catalogue filters, read from the URL.
+// An empty string means "not filtered" (show all).
+export type CatalogueFilters = {
+  q: string; // search text, matched against name, product_code and material
+  category: string; // category slug, e.g. "necklace"
+  material: string; // exact material text, e.g. "Brass, gold plated"
+  sort: SortOption;
+};
+
+// What the filter dropdowns can offer
+export type FilterOptions = {
+  categories: Pick<Category, "id" | "name" | "slug">[];
+  materials: string[];
+};
+
 // One row of the `product_images` table
 export type ProductImage = {
   id: number;
