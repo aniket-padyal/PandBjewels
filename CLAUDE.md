@@ -100,7 +100,7 @@ Never start the next step on your own.
 
 - [x] 1. Project setup: inspect the existing React project first, then move it to Next.js + TypeScript + Tailwind + GSAP with the existing homepage and components migrated. _Done when:_ homepage runs the same as before.
 - [x] 2. Database connection: Supabase connected, env variables set. _Done when:_ a test query returns data.
-- [ ] 3. Product tables: products (with MOQ, lot size, price min/max, material, category), categories, product_images. _Done when:_ a few products exist in Supabase.
+- [x] 3. Product tables: products (with MOQ, lot size, price min/max, material, category), categories, product_images. _Done when:_ a few products exist in Supabase.
 
 ### Catalogue
 
@@ -141,4 +141,4 @@ Never start the next step on your own.
 
 ## Current step
 
-Step: 3 (update this line as we progress)
+Step: 4 (update this line as we progress)
