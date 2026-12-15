@@ -3,7 +3,7 @@
 // which do not exist on the server.
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 
@@ -19,10 +19,18 @@ const img5 = "/hero/img-5.webp";
 
 gsap.registerPlugin(CustomEase);
 
+// Has the intro (loader + photo animation) already played in this visit?
+// This variable lives outside the component, so it keeps its value while the
+// visitor moves between pages, and resets on a refresh or when the site is opened again.
+let hasPlayedIntro = false;
+
 function Hero() {
   const heroRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  // useLayoutEffect (not useEffect) runs BEFORE the browser draws the page.
+  // When we skip the intro, the hero is already in its final state on the
+  // first frame, so the black loader never flashes.
+  useLayoutEffect(() => {
     // gsap.context does two things:
     // 1. Class selectors like ".preloader" only search inside heroRef (this component).
     // 2. ctx.revert() in the cleanup undoes every animation AND every gsap.set,
@@ -76,7 +84,14 @@ function Hero() {
         img.dataset.centeredX = String(centeredX);
       });
 
-      const tl = gsap.timeline({ delay: 1 });
+      const tl = gsap.timeline({
+        delay: 1,
+        // Remember only once the intro has FINISHED. (In `npm run dev`, React runs
+        // this effect twice on purpose; marking it at the start would skip the intro.)
+        onComplete: () => {
+          hasPlayedIntro = true;
+        },
+      });
 
       gsap.set(".hero-title", {
         opacity: 0,
@@ -165,6 +180,12 @@ function Hero() {
         duration: 1.5,
         ease: "power3.out",
       });
+
+      // Coming back from another page: jump straight to the last frame
+      // (loader gone, big hero photo, title visible), no animation.
+      if (hasPlayedIntro) {
+        tl.progress(1);
+      }
     }, heroRef);
 
     return () => {
