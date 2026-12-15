@@ -31,6 +31,14 @@ export type Product = {
   created_at: string;
 };
 
+// A product as the catalogue page needs it: the product row, plus its
+// category name and its main photo (the image with the lowest sort_order).
+// mainImage is null when the product has no photos yet.
+export type CatalogueProduct = Product & {
+  category: Pick<Category, "name" | "slug">;
+  mainImage: Pick<ProductImage, "image_url" | "alt_text"> | null;
+};
+
 // One row of the `product_images` table
 export type ProductImage = {
   id: number;

@@ -6,6 +6,7 @@
 export type NavItem = {
   id: number;
   label: string;
+  href: string; // where the link goes, "#" = page not built yet
 };
 
 // One point in the "Why Choose Us" section
