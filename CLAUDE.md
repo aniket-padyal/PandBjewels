@@ -104,7 +104,7 @@ Never start the next step on your own.
 
 ### Catalogue
 
-- [ ] 4. Catalogue page with products from the database. _Done when:_ grid shows real data.
+- [x] 4. Catalogue page with products from the database. _Done when:_ grid shows real data.
 - [ ] 5. Search, filter (category, material), sort. _Done when:_ each works on the catalogue page.
 - [ ] 6. Product detail page: images, MOQ, lot size, price range, description. _Done when:_ clicking a product opens its page with all details.
 
@@ -141,4 +141,4 @@ Never start the next step on your own.
 
 ## Current step
 
-Step: 4 (update this line as we progress)
+Step: 5 (update this line as we progress)
