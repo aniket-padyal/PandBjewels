@@ -1,6 +1,14 @@
 // Reading products from Supabase. Server-only: uses the server Supabase client.
 import { createClient } from "@/lib/supabase/server";
-import type { CatalogueProduct, Category, Product, ProductImage } from "@/types/product";
+import { cleanSearchText } from "@/lib/catalogue-filters";
+import type {
+  CatalogueFilters,
+  CatalogueProduct,
+  Category,
+  FilterOptions,
+  Product,
+  ProductImage,
+} from "@/types/product";
 
 // The shape Supabase sends back for the query below:
 // a product row + its category + ALL its images.
@@ -9,16 +17,20 @@ type ProductRow = Product & {
   images: Pick<ProductImage, "image_url" | "alt_text" | "sort_order">[];
 };
 
-// All published products, sorted by category order, then by name.
+// Published products matching the filters.
+// categoryId: the id for filters.category (the page looks it up), or null for all categories.
 // Throws on a database error, so the page's error.tsx can show a message.
-export async function getPublishedProducts(): Promise<CatalogueProduct[]> {
+export async function getPublishedProducts(
+  filters: CatalogueFilters,
+  categoryId: number | null,
+): Promise<CatalogueProduct[]> {
   const supabase = await createClient();
 
   // One request, three tables. Supabase follows the links between tables:
   //   category:categories(...)    → products.category_id points to categories
   //   images:product_images(...)  → product_images.product_id points to products
   // "category:" and "images:" just rename the fields in the result.
-  const { data, error } = await supabase
+  let query = supabase
     .from("products")
     .select(
       `*,
@@ -29,6 +41,24 @@ export async function getPublishedProducts(): Promise<CatalogueProduct[]> {
     // We filter anyway, so the intent is clear in the code too.
     .eq("is_published", true);
 
+  // Each filter below is added only when it's used.
+  const search = cleanSearchText(filters.q);
+  if (search) {
+    // ilike = "contains, ignoring upper/lower case". % means "anything here".
+    // .or() matches if the name, the design code OR the material contains the text.
+    query = query.or(
+      `name.ilike.%${search}%,product_code.ilike.%${search}%,material.ilike.%${search}%`,
+    );
+  }
+  if (categoryId !== null) {
+    query = query.eq("category_id", categoryId);
+  }
+  if (filters.material) {
+    query = query.eq("material", filters.material);
+  }
+
+  const { data, error } = await query;
+
   if (error) {
     throw new Error(`Could not load products: ${error.message}`);
   }
@@ -37,20 +67,79 @@ export async function getPublishedProducts(): Promise<CatalogueProduct[]> {
   // so we tell TypeScript what the rows look like. ProductRow matches the select above.
   const rows = (data ?? []) as ProductRow[];
 
-  return rows
-    .sort(
-      (a, b) =>
-        a.category.sort_order - b.category.sort_order ||
-        a.name.localeCompare(b.name),
-    )
-    .map(({ category, images, ...product }) => {
-      // Main photo = the image with the lowest sort_order (0 = main).
-      const main = [...images].sort((a, b) => a.sort_order - b.sort_order)[0];
+  return sortRows(rows, filters.sort).map(({ category, images, ...product }) => {
+    // Main photo = the image with the lowest sort_order (0 = main).
+    const main = [...images].sort((a, b) => a.sort_order - b.sort_order)[0];
 
-      return {
-        ...product,
-        category: { name: category.name, slug: category.slug },
-        mainImage: main ? { image_url: main.image_url, alt_text: main.alt_text } : null,
-      };
-    });
+    return {
+      ...product,
+      category: { name: category.name, slug: category.slug },
+      mainImage: main ? { image_url: main.image_url, alt_text: main.alt_text } : null,
+    };
+  });
+}
+
+// Sorting happens here (not in the database) because "default" sorts by the
+// CATEGORY's order, which lives in another table. The catalogue is small,
+// so this is fast.
+function sortRows(rows: ProductRow[], sort: CatalogueFilters["sort"]): ProductRow[] {
+  const byDefault = (a: ProductRow, b: ProductRow) =>
+    a.category.sort_order - b.category.sort_order || a.name.localeCompare(b.name);
+
+  // "Contact for price" products have no price: always put them at the end.
+  const priceOrLast = (paise: number | null, ascending: boolean) =>
+    paise === null ? Infinity : ascending ? paise : -paise;
+
+  return [...rows].sort((a, b) => {
+    switch (sort) {
+      case "price-asc":
+        return (
+          priceOrLast(a.price_min_paise, true) - priceOrLast(b.price_min_paise, true) ||
+          byDefault(a, b)
+        );
+      case "price-desc":
+        return (
+          priceOrLast(a.price_max_paise, false) - priceOrLast(b.price_max_paise, false) ||
+          byDefault(a, b)
+        );
+      case "newest":
+        // ISO dates sort correctly as text; newest first
+        return b.created_at.localeCompare(a.created_at) || byDefault(a, b);
+      default:
+        return byDefault(a, b);
+    }
+  });
+}
+
+// What the filter dropdowns can offer: all categories, and every material
+// that a published product uses (each value once, A–Z).
+export async function getFilterOptions(): Promise<FilterOptions> {
+  const supabase = await createClient();
+
+  // Both requests at the same time, instead of one after the other
+  const [categoriesResult, materialsResult] = await Promise.all([
+    supabase.from("categories").select("id, name, slug").order("sort_order"),
+    supabase
+      .from("products")
+      .select("material")
+      .eq("is_published", true)
+      .not("material", "is", null),
+  ]);
+
+  if (categoriesResult.error) {
+    throw new Error(`Could not load categories: ${categoriesResult.error.message}`);
+  }
+  if (materialsResult.error) {
+    throw new Error(`Could not load materials: ${materialsResult.error.message}`);
+  }
+
+  const categories = categoriesResult.data as FilterOptions["categories"];
+  const materialRows = materialsResult.data as Pick<Product, "material">[];
+
+  // new Set(...) removes duplicates
+  const materials = [
+    ...new Set(materialRows.map((row) => row.material).filter((m): m is string => !!m)),
+  ].sort((a, b) => a.localeCompare(b));
+
+  return { categories, materials };
 }
