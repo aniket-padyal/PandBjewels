@@ -39,6 +39,14 @@ function text(formData: FormData, field: InquiryField): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+// For one-line fields (name, company, phone, email): line breaks, tabs and
+// repeated spaces become ONE space. A normal input can't contain a line break,
+// so this only matters for faked requests (e.g. a name that pretends to be an
+// extra line in the owner's email).
+function oneLineText(formData: FormData, field: InquiryField): string {
+  return text(formData, field).replace(/\s+/g, " ");
+}
+
 // Simple, safe email check: something@something.something, no spaces
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -51,11 +59,11 @@ export function validateInquiryFields(formData: FormData): {
   clean: CleanInquiryFields | null; // null when there are errors
 } {
   const values: InquiryFormValues = {
-    name: text(formData, "name"),
-    company: text(formData, "company"),
+    name: oneLineText(formData, "name"),
+    company: oneLineText(formData, "company"),
     country: text(formData, "country"),
-    phone: text(formData, "phone"),
-    email: text(formData, "email").toLowerCase(),
+    phone: oneLineText(formData, "phone"),
+    email: text(formData, "email").toLowerCase(), // spaces make it invalid anyway
     message: text(formData, "message"),
   };
   const errors: Partial<Record<InquiryField, string>> = {};

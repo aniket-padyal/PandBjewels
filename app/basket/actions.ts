@@ -4,6 +4,7 @@
 // Anyone can send a request to it (even without our website), so it trusts
 // NOTHING from the browser: every field is checked, every product is looked up
 // again in the database, and every quantity is checked against the MOQ / lot rules.
+import { sendInquiryEmails } from "@/lib/email/send-inquiry-emails";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { parseRequestedItems, validateInquiryFields } from "@/lib/inquiry-validation";
 import { getPublishedProductsByIds } from "@/lib/products";
@@ -77,6 +78,7 @@ export async function submitInquiry(
   }
 
   // 4. Save the inquiry and its products together (one database function, see 003_inquiry_tables.sql)
+  let inquiryNumber: number;
   try {
     const supabase = createAdminClient();
     const { data, error } = await supabase.rpc("create_inquiry", {
@@ -105,10 +107,27 @@ export async function submitInquiry(
       return fail(TRY_AGAIN);
     }
 
-    return { status: "sent", inquiryNumber: Number(data) };
+    inquiryNumber = Number(data);
   } catch (error) {
     // e.g. SUPABASE_SECRET_KEY is missing
     console.error("Inquiry: saving failed", error instanceof Error ? error.message : error);
     return fail(TRY_AGAIN);
   }
+
+  // 5. Email the owner and the buyer (Step 9). This never fails the inquiry:
+  // it's saved already, so the buyer sees "Thank you" even if email is down.
+  await sendInquiryEmails({
+    inquiryNumber,
+    buyer: clean,
+    items: items.map(({ item, product }) => ({
+      name: product.name,
+      code: product.product_code,
+      quantity: item.quantity,
+      priceMinPaise: product.price_min_paise,
+      priceMaxPaise: product.price_max_paise,
+      contactForPrice: product.contact_for_price,
+    })),
+  });
+
+  return { status: "sent", inquiryNumber };
 }
