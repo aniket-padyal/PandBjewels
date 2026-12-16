@@ -4,19 +4,38 @@
 // Anyone can send a request to it (even without our website), so it trusts
 // NOTHING from the browser: every field is checked, every product is looked up
 // again in the database, and every quantity is checked against the MOQ / lot rules.
+// Spam protection (Step 11): a hidden honeypot field, and rate limits in the database.
 import { sendInquiryEmails } from "@/lib/email/send-inquiry-emails";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { parseRequestedItems, validateInquiryFields } from "@/lib/inquiry-validation";
+import {
+  isHoneypotFilled,
+  parseRequestedItems,
+  validateInquiryFields,
+} from "@/lib/inquiry-validation";
 import { getPublishedProductsByIds } from "@/lib/products";
 import { isValidQuantity } from "@/lib/quantity";
+import { getIpHash } from "@/lib/request-fingerprint";
+import { WHATSAPP_NUMBER } from "@/lib/whatsapp";
 import type { InquiryFormState } from "@/types/inquiry";
 
 const TRY_AGAIN = "Sorry, we couldn't send your inquiry. Please try again in a minute.";
+
+// Mention WhatsApp only when the WhatsApp button exists (number is set)
+const RATE_LIMITED = `You've sent several inquiries in a short time. Please try again later${
+  WHATSAPP_NUMBER ? ", or message us on WhatsApp" : ""
+}.`;
 
 export async function submitInquiry(
   _previous: InquiryFormState, // the last result (required by useActionState, not used here)
   formData: FormData,
 ): Promise<InquiryFormState> {
+  // 0. Spam trap: the hidden field is filled → a bot. Pretend it worked
+  // (so the bot doesn't learn anything), but save nothing and send no email.
+  if (isHoneypotFilled(formData)) {
+    console.warn("Inquiry: spam bot caught by the honeypot field, nothing saved");
+    return { status: "sent", inquiryNumber: null };
+  }
+
   // 1. The buyer's details
   const { values, errors, clean } = validateInquiryFields(formData);
 
@@ -88,6 +107,8 @@ export async function submitInquiry(
       p_phone: clean.phone,
       p_email: clean.email,
       p_message: clean.message,
+      // Scrambled code of the visitor's internet connection, for the rate limit (Step 11)
+      p_ip_hash: await getIpHash(),
       // Name, code and prices come from the DATABASE, not from the browser
       p_items: items.map(({ item, product }) => ({
         product_id: product.id,
@@ -99,6 +120,12 @@ export async function submitInquiry(
         contact_for_price: product.contact_for_price,
       })),
     });
+
+    // Too many inquiries from this connection or for this email (see 004_spam_protection.sql)
+    if (error?.message.startsWith("rate_limit")) {
+      console.warn("Inquiry: rate limit hit,", error.message);
+      return fail(RATE_LIMITED);
+    }
 
     if (error) {
       // Log only the code and message: error.details can contain the buyer's

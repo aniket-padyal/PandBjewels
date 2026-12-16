@@ -8,13 +8,13 @@ import { submitInquiry } from "@/app/basket/actions";
 import FormField from "@/components/basket/FormField";
 import { clearBasket } from "@/lib/basket";
 import { COMMON_COUNTRIES, COUNTRIES } from "@/lib/countries";
-import { LIMITS } from "@/lib/inquiry-validation";
+import { HONEYPOT_FIELD, LIMITS } from "@/lib/inquiry-validation";
 import type { BasketItem } from "@/types/basket";
 import type { InquiryField, InquiryFormState, InquiryFormValues } from "@/types/inquiry";
 
 type Props = {
   items: BasketItem[];
-  onSent: (inquiryNumber: number) => void; // tells BasketView to show the thank-you message
+  onSent: (inquiryNumber: number | null) => void; // tells BasketView to show the thank-you message
 };
 
 const EMPTY_VALUES: InquiryFormValues = {
@@ -105,6 +105,22 @@ const InquiryForm = ({ items, onSent }: Props) => {
             items.map(({ productId, quantity }) => ({ productId, quantity })),
           )}
         />
+
+        {/* Spam trap (honeypot): moved far off screen, so people never see it,
+            and skipped by the Tab key and screen readers. Bots fill in every
+            field, and then the server knows it's a bot.
+            Not display:none: some bots skip fields that are hidden that way. */}
+        <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+          <label htmlFor={HONEYPOT_FIELD}>Leave this field empty</label>
+          <input
+            id={HONEYPOT_FIELD}
+            name={HONEYPOT_FIELD}
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            defaultValue=""
+          />
+        </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
           <FormField id="inquiry-name" label="Your name" error={errors.name}>
