@@ -111,7 +111,7 @@ Never start the next step on your own.
 ### Inquiry system
 
 - [x] 7. Inquiry basket: add/remove products, set quantity per product (localStorage). _Done when:_ basket survives page refresh.
-- [ ] 8. Inquiry form: name, company, country, phone, email, message. Tables: inquiries, inquiry_items. _Done when:_ submitting saves the inquiry and its products in the database; invalid data is rejected on the server.
+- [x] 8. Inquiry form: name, company, country, phone, email, message. Tables: inquiries, inquiry_items. _Done when:_ submitting saves the inquiry and its products in the database; invalid data is rejected on the server.
 - [ ] 9. Email alerts (Resend): owner gets a new-inquiry email, buyer gets a "we received your inquiry" email. _Done when:_ both emails arrive after a test inquiry.
 - [ ] 10. Single-product "Inquire now" button and WhatsApp button (pre-filled message with product name). _Done when:_ both open correctly on mobile and desktop.
 - [ ] 11. Spam protection on the inquiry form. _Done when:_ bot-style submissions are blocked.
@@ -141,4 +141,4 @@ Never start the next step on your own.
 
 ## Current step
 
-Step: 8 (update this line as we progress)
+Step: 9 (update this line as we progress)
