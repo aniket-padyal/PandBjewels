@@ -1,0 +1,114 @@
+"use server"; // Everything in this file runs ONLY on the server
+
+// The Server Action behind the "Send inquiry" button.
+// Anyone can send a request to it (even without our website), so it trusts
+// NOTHING from the browser: every field is checked, every product is looked up
+// again in the database, and every quantity is checked against the MOQ / lot rules.
+import { createAdminClient } from "@/lib/supabase/admin";
+import { parseRequestedItems, validateInquiryFields } from "@/lib/inquiry-validation";
+import { getPublishedProductsByIds } from "@/lib/products";
+import { isValidQuantity } from "@/lib/quantity";
+import type { InquiryFormState } from "@/types/inquiry";
+
+const TRY_AGAIN = "Sorry, we couldn't send your inquiry. Please try again in a minute.";
+
+export async function submitInquiry(
+  _previous: InquiryFormState, // the last result (required by useActionState, not used here)
+  formData: FormData,
+): Promise<InquiryFormState> {
+  // 1. The buyer's details
+  const { values, errors, clean } = validateInquiryFields(formData);
+
+  const fail = (
+    formError: string | null,
+    unavailableProductIds: number[] = [],
+  ): InquiryFormState => ({
+    status: "error",
+    values,
+    fieldErrors: errors,
+    formError,
+    unavailableProductIds,
+  });
+
+  if (!clean) {
+    return fail("Please check the highlighted fields.");
+  }
+
+  // 2. The products in the basket
+  const requested = parseRequestedItems(formData.get("items"));
+  if (!requested) {
+    return fail("Your basket is empty or couldn't be read. Please refresh the page and try again.");
+  }
+
+  // 3. Look every product up again: is it still published, is the quantity allowed?
+  let products;
+  try {
+    products = await getPublishedProductsByIds(requested.map((item) => item.productId));
+  } catch (error) {
+    console.error("Inquiry: product lookup failed", error);
+    return fail(TRY_AGAIN);
+  }
+
+  const unavailable = requested
+    .filter((item) => !products.some((product) => product.id === item.productId))
+    .map((item) => item.productId);
+  if (unavailable.length > 0) {
+    return fail(
+      "Some products in your basket are no longer available. Remove them and send again.",
+      unavailable,
+    );
+  }
+
+  const items = requested.map((item) => {
+    // Safe: step 3 made sure every product was found
+    const product = products.find((p) => p.id === item.productId)!;
+    return { item, product };
+  });
+
+  const badQuantity = items.some(
+    ({ item, product }) => !isValidQuantity(item.quantity, product.moq, product.lot_size),
+  );
+  if (badQuantity) {
+    // The basket corrects quantities by itself, so this only happens if the MOQ
+    // changed since the product was added, or the data was tampered with.
+    return fail(
+      "Some quantities don't match the minimum order or lot size any more. Please refresh the page, check the quantities and send again.",
+    );
+  }
+
+  // 4. Save the inquiry and its products together (one database function, see 003_inquiry_tables.sql)
+  try {
+    const supabase = createAdminClient();
+    const { data, error } = await supabase.rpc("create_inquiry", {
+      p_name: clean.name,
+      p_company: clean.company,
+      p_country: clean.country,
+      p_phone: clean.phone,
+      p_email: clean.email,
+      p_message: clean.message,
+      // Name, code and prices come from the DATABASE, not from the browser
+      p_items: items.map(({ item, product }) => ({
+        product_id: product.id,
+        product_name: product.name,
+        product_code: product.product_code,
+        quantity: item.quantity,
+        price_min_paise: product.price_min_paise,
+        price_max_paise: product.price_max_paise,
+        contact_for_price: product.contact_for_price,
+      })),
+    });
+
+    if (error) {
+      // Log only the code and message: error.details can contain the buyer's
+      // personal data (the row that failed), which must not end up in logs.
+      console.error("Inquiry: saving failed", error.code, error.message);
+      return fail(TRY_AGAIN);
+    }
+
+    return { status: "sent", inquiryNumber: Number(data) };
+  } catch (error) {
+    // e.g. SUPABASE_SECRET_KEY is missing
+    console.error("Inquiry: saving failed", error instanceof Error ? error.message : error);
+    return fail(TRY_AGAIN);
+  }
+}

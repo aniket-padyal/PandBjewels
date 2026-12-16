@@ -1,14 +1,26 @@
 "use client"; // Runs in the browser: the basket lives in localStorage
 
-// The list on the /basket page: one row per product, total pieces, Clear basket.
-// Three states: loading (saved basket not read yet), empty, and the list.
+// The /basket page content: one row per product, total pieces, Clear basket,
+// and the inquiry form under it.
+// Four states: loading (saved basket not read yet), empty, the list + form,
+// and "sent" (thank-you message after the inquiry was saved).
+import { useState } from "react";
 import Link from "next/link";
 import BasketItemRow from "@/components/basket/BasketItemRow";
+import InquiryForm from "@/components/basket/InquiryForm";
+import InquirySent from "@/components/basket/InquirySent";
 import { clearBasket } from "@/lib/basket";
 import { useBasket } from "@/lib/use-basket";
 
 const BasketView = () => {
   const { items, isLoaded } = useBasket();
+  // The inquiry number after sending (null = not sent yet)
+  const [sentNumber, setSentNumber] = useState<number | null>(null);
+
+  // Checked first: sending empties the basket, but we want "Thank you", not "empty"
+  if (sentNumber !== null) {
+    return <InquirySent inquiryNumber={sentNumber} />;
+  }
 
   // Loading: grey placeholder rows (only visible for a split second)
   if (!isLoaded) {
@@ -69,6 +81,8 @@ const BasketView = () => {
           Clear basket
         </button>
       </div>
+
+      <InquiryForm items={items} onSent={setSentNumber} />
     </div>
   );
 };

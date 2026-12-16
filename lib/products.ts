@@ -165,6 +165,36 @@ export const getPublishedProductBySlug = cache(
   },
 );
 
+// The product facts an inquiry needs, for the given ids.
+// Only PUBLISHED products come back (RLS hides the rest), so a missing id
+// means the product is hidden or deleted. Used when an inquiry is sent.
+export type InquiryProduct = Pick<
+  Product,
+  | "id"
+  | "name"
+  | "product_code"
+  | "moq"
+  | "lot_size"
+  | "price_min_paise"
+  | "price_max_paise"
+  | "contact_for_price"
+>;
+
+export async function getPublishedProductsByIds(ids: number[]): Promise<InquiryProduct[]> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("products")
+    .select("id, name, product_code, moq, lot_size, price_min_paise, price_max_paise, contact_for_price")
+    .in("id", ids)
+    .eq("is_published", true);
+
+  if (error) {
+    throw new Error(`Could not load products: ${error.message}`);
+  }
+  return (data ?? []) as InquiryProduct[];
+}
+
 // What the filter dropdowns can offer: all categories, and every material
 // that a published product uses (each value once, A–Z).
 export async function getFilterOptions(): Promise<FilterOptions> {

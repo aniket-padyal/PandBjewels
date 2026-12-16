@@ -3,7 +3,8 @@
 // One product in the basket: photo, name, price, quantity box with − / +, Remove.
 import Image from "next/image";
 import Link from "next/link";
-import { maxQuantity, removeFromBasket, setQuantity } from "@/lib/basket";
+import { removeFromBasket, setQuantity } from "@/lib/basket";
+import { maxQuantity } from "@/lib/quantity";
 import { formatPriceRange } from "@/lib/format";
 import type { BasketItem } from "@/types/basket";
 
