@@ -51,4 +51,6 @@ export type InquiryFormState =
       formError: string | null; // message for the whole form
       unavailableProductIds: number[]; // products that are hidden or deleted now
     }
-  | { status: "sent"; inquiryNumber: number };
+  // inquiryNumber is null when a spam bot was caught: it sees "Thank you"
+  // too, but nothing was saved, so there is no number
+  | { status: "sent"; inquiryNumber: number | null };

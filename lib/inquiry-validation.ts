@@ -122,6 +122,20 @@ export function validateInquiryFields(formData: FormData): {
   };
 }
 
+// ---------- Honeypot (spam trap, Step 11) ----------
+
+// The form has a hidden field with this name. People never see it, but simple
+// bots fill in every field they find. An odd name, so browsers and password
+// managers don't auto-fill it for real buyers.
+export const HONEYPOT_FIELD = "hp_check";
+
+// True when the hidden field has anything in it → almost surely a bot
+export function isHoneypotFilled(formData: FormData): boolean {
+  const value = formData.get(HONEYPOT_FIELD);
+  if (value === null) return false;
+  return typeof value !== "string" || value.trim() !== "";
+}
+
 // The basket, sent by the form as JSON text: [{"productId": 3, "quantity": 36}, ...]
 // Returns null if it's missing, empty, too big, or not in the right shape.
 export function parseRequestedItems(raw: FormDataEntryValue | null): RequestedItem[] | null {

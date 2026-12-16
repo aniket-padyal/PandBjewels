@@ -14,12 +14,13 @@ import { useBasket } from "@/lib/use-basket";
 
 const BasketView = () => {
   const { items, isLoaded } = useBasket();
-  // The inquiry number after sending (null = not sent yet)
-  const [sentNumber, setSentNumber] = useState<number | null>(null);
+  // After sending: { inquiryNumber } (the number can be null, see InquirySent).
+  // null = not sent yet.
+  const [sent, setSent] = useState<{ inquiryNumber: number | null } | null>(null);
 
   // Checked first: sending empties the basket, but we want "Thank you", not "empty"
-  if (sentNumber !== null) {
-    return <InquirySent inquiryNumber={sentNumber} />;
+  if (sent !== null) {
+    return <InquirySent inquiryNumber={sent.inquiryNumber} />;
   }
 
   // Loading: grey placeholder rows (only visible for a split second)
@@ -82,7 +83,7 @@ const BasketView = () => {
         </button>
       </div>
 
-      <InquiryForm items={items} onSent={setSentNumber} />
+      <InquiryForm items={items} onSent={(inquiryNumber) => setSent({ inquiryNumber })} />
     </div>
   );
 };
