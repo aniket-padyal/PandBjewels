@@ -7,6 +7,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/admin";
+import { PRODUCT_IMAGES_BUCKET, storagePathFromUrl } from "@/lib/product-images";
 import { validateProductForm } from "@/lib/product-validation";
 import { createClient } from "@/lib/supabase/server";
 import type { ProductFormState } from "@/types/admin-product";
@@ -132,7 +133,17 @@ export async function deleteProduct(productId: number) {
   if (!Number.isInteger(productId) || productId <= 0) return;
 
   const supabase = await createClient();
-  // Its photo rows are deleted with it (database: on delete cascade).
+
+  // Remember its photo files first: the photo ROWS are deleted together with
+  // the product (database: on delete cascade), but the FILES in Storage aren't.
+  const { data: images } = await supabase
+    .from("product_images")
+    .select("image_url")
+    .eq("product_id", productId);
+  const filePaths = (images ?? [])
+    .map((image) => storagePathFromUrl(image.image_url))
+    .filter((path): path is string => path !== null);
+
   // Old inquiries keep their own copy of the product's name and code.
   const { data, error } = await supabase
     .from("products")
@@ -143,6 +154,15 @@ export async function deleteProduct(productId: number) {
   if (error) {
     console.error("Admin delete failed", error.code, error.message);
     throw new Error("Could not delete the product");
+  }
+
+  // The product is gone: now remove its photo files too (Step 13b).
+  // If this fails, only unused files are left behind, so just log it.
+  if (data && data.length > 0 && filePaths.length > 0) {
+    const { error: removeError } = await supabase.storage
+      .from(PRODUCT_IMAGES_BUCKET)
+      .remove(filePaths);
+    if (removeError) console.error("Admin delete: photo files not removed", removeError.message);
   }
 
   refreshPublicPages(data?.[0]?.slug);
