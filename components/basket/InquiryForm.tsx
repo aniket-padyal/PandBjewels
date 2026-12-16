@@ -3,7 +3,7 @@
 // The inquiry form under the basket list. "Send inquiry" sends the fields and
 // the basket (product ids + quantities) to the Server Action in app/basket/actions.ts,
 // which checks everything and saves it.
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { submitInquiry } from "@/app/basket/actions";
 import FormField from "@/components/basket/FormField";
 import { clearBasket } from "@/lib/basket";
@@ -46,6 +46,16 @@ const InquiryForm = ({ items, onSent }: Props) => {
     INITIAL_STATE,
   );
 
+  // Came here through "Inquire now" (/basket#send-inquiry)? Scroll to the form
+  // and put the cursor in the Name field, so the buyer can start typing.
+  const sectionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (window.location.hash !== "#send-inquiry") return;
+    sectionRef.current?.scrollIntoView({ block: "start" });
+    // preventScroll: we already scrolled to the heading, don't jump again
+    document.getElementById("inquiry-name")?.focus({ preventScroll: true });
+  }, []);
+
   // After an error the server sends back what was typed. React empties the form
   // after sending, and then fills it again from these defaultValues.
   const values = state.status === "sent" ? EMPTY_VALUES : state.values;
@@ -69,7 +79,14 @@ const InquiryForm = ({ items, onSent }: Props) => {
   });
 
   return (
-    <section className="mt-12" aria-labelledby="inquiry-heading">
+    // id="send-inquiry": "Inquire now" links to /basket#send-inquiry.
+    // scroll-mt-28 keeps the heading below the fixed navbar when scrolled to.
+    <section
+      id="send-inquiry"
+      ref={sectionRef}
+      className="mt-12 scroll-mt-28"
+      aria-labelledby="inquiry-heading"
+    >
       <h2 id="inquiry-heading" className="text-3xl">
         Send your inquiry
       </h2>

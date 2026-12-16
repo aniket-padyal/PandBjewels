@@ -11,8 +11,9 @@ type Props = {
   product: ProductDetail;
 };
 
+// Outline style (second choice): "Inquire now" next to it is the filled, main button
 const BUTTON =
-  "inline-flex items-center justify-center rounded bg-gray-900 px-6 py-3 text-white hover:bg-gray-700 dark:bg-[#E8E2D0] dark:text-gray-900 dark:hover:bg-[#d6cfb9] transition-colors";
+  "inline-flex items-center justify-center rounded border border-gray-900 px-6 py-3 text-gray-900 hover:bg-gray-900 hover:text-white dark:border-[#E8E2D0] dark:text-[#E8E2D0] dark:hover:bg-[#E8E2D0] dark:hover:text-gray-900 transition-colors";
 
 const AddToBasketButton = ({ product }: Props) => {
   const { items, isLoaded } = useBasket();
