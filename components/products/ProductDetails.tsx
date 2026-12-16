@@ -1,0 +1,54 @@
+// The text side of the product page: name, price, MOQ, lot size, material, description.
+import { formatPriceRange } from "@/lib/format";
+import type { ProductDetail } from "@/types/product";
+
+type Props = {
+  product: ProductDetail;
+};
+
+const ProductDetails = ({ product }: Props) => {
+  const price = formatPriceRange(
+    product.price_min_paise,
+    product.price_max_paise,
+    product.contact_for_price,
+  );
+
+  // The small facts table. Rows with no value (e.g. no material) are left out.
+  const facts = [
+    { label: "Minimum order (MOQ)", value: `${product.moq} pieces` },
+    { label: "Lot size", value: `${product.lot_size} pieces per lot` },
+    { label: "Material", value: product.material },
+    { label: "Design code", value: product.product_code },
+  ].filter((fact): fact is { label: string; value: string } => Boolean(fact.value));
+
+  return (
+    <div>
+      <p className="text-xs uppercase tracking-wide text-gray-500">
+        {product.category.name}
+      </p>
+      <h1 className="mt-1 text-4xl sm:text-5xl">{product.name}</h1>
+
+      <p className="mt-4 text-2xl">{price}</p>
+      <p className="mt-1 text-sm text-gray-600">Wholesale price per piece</p>
+
+      <dl className="mt-6 divide-y divide-gray-200 border-y border-gray-200">
+        {facts.map((fact) => (
+          <div key={fact.label} className="flex justify-between gap-4 py-3 text-sm">
+            <dt className="text-gray-600">{fact.label}</dt>
+            <dd className="text-right font-medium">{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {product.description && (
+        <div className="mt-6">
+          <h2 className="text-lg font-bold">Description</h2>
+          {/* whitespace-pre-line keeps the line breaks the owner typed */}
+          <p className="mt-2 whitespace-pre-line text-gray-700">{product.description}</p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ProductDetails;

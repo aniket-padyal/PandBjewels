@@ -39,6 +39,13 @@ export type CatalogueProduct = Product & {
   mainImage: Pick<ProductImage, "image_url" | "alt_text"> | null;
 };
 
+// A product as the detail page needs it: the product row, its category,
+// and ALL its photos in order (main photo first). images is [] when there are none.
+export type ProductDetail = Product & {
+  category: Pick<Category, "name" | "slug">;
+  images: Pick<ProductImage, "id" | "image_url" | "alt_text">[];
+};
+
 // The ways the catalogue can be sorted (used in the URL as ?sort=...)
 export type SortOption = "default" | "price-asc" | "price-desc" | "newest";
 

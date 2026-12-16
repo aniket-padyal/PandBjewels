@@ -1,7 +1,9 @@
 // One product in the catalogue grid.
 // Same look as the old demo card (components/common/ProductCard.tsx):
 // image that shrinks a little on hover, bold name, price line below.
+// The whole card is a link to the product's page (/products/<slug>).
 import Image from "next/image";
+import Link from "next/link";
 import { formatPriceRange } from "@/lib/format";
 import type { CatalogueProduct } from "@/types/product";
 
@@ -17,7 +19,7 @@ const ProductCard = ({ product }: Props) => {
   );
 
   return (
-    <div className="product w-full flex flex-col">
+    <Link href={`/products/${product.slug}`} className="product w-full flex flex-col">
       {/* image: square box, photo fills it. next/image resizes the photo and
           lazy-loads it (only downloads when it's about to scroll into view). */}
       <div className="relative aspect-square overflow-hidden rounded bg-gray-100">
@@ -49,7 +51,7 @@ const ProductCard = ({ product }: Props) => {
           MOQ {product.moq} pcs · Lot of {product.lot_size}
         </p>
       </div>
-    </div>
+    </Link>
   );
 };
 
