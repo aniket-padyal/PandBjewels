@@ -17,7 +17,7 @@ const ProductGrid = ({
   emptyMessage = "No products yet. Please check back soon.",
 }: Props) => {
   if (products.length === 0) {
-    return <p className="p-8 text-center text-gray-500">{emptyMessage}</p>;
+    return <p className="p-8 text-center text-gray-500 dark:text-gray-400">{emptyMessage}</p>;
   }
 
   return (

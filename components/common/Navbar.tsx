@@ -7,6 +7,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { NAVBAR } from "@/lib/constants";
+import ThemeToggle from "@/components/common/ThemeToggle";
+
+// Colours of the menu card AND the round button (they must match so the card
+// looks like it grows out of the button). Cream in light mode, dark brown in dark mode.
+const MENU_COLOURS = "bg-[#E8E2D0] text-gray-900 dark:bg-[#24221c] dark:text-[#E8E2D0]";
 
 type Props = {
   // The homepage navbar is fully transparent with cream text, on top of the dark hero photos.
@@ -36,9 +41,15 @@ const Navbar = ({ light = false }: Props) => {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen]);
 
-  const barStyle = light
-    ? "bg-white/70 backdrop-blur-md border-b border-black/5 text-gray-900"
-    : "text-[#E8E2D0]";
+  // Text colour of the bar (logo)
+  const barText = light ? "text-gray-900 dark:text-[#E8E2D0]" : "text-[#E8E2D0]";
+
+  // The see-through blurred background of the light bar. It lives on its OWN
+  // layer behind the bar (see below), not on the bar itself: a blur turns the
+  // element into a separate layer, which would trap the menu button inside it,
+  // and the menu card would then cover the button (the ✕ would disappear).
+  const barBackground =
+    "bg-white/70 backdrop-blur-md border-b border-black/5 dark:bg-[#14130f]/70 dark:border-white/10";
 
   // The three lines of the icon. All start in the middle of the button;
   // closed (☰): moved 7px up / stay / 7px down. Open (✕): back to the middle and rotated.
@@ -55,8 +66,13 @@ const Navbar = ({ light = false }: Props) => {
       {/* The bar: logo + menu button. py-5 = 20px above and below (bar ≈ 88px tall).
           If you change this, also change pt-28 in app/products/layout.tsx and the
           menu card's top/origin below. */}
-      <div className={`relative flex justify-between items-center px-4 sm:px-8 py-5 ${barStyle}`}>
-        <div className="nav-logo">
+      <div className={`relative flex justify-between items-center px-4 sm:px-8 py-5 ${barText}`}>
+        {/* Blurred background layer (light pages only). It comes FIRST, and the
+            logo and button are `relative`, so the browser draws them on top of it
+            (otherwise the logo would be blurred too). */}
+        {light && <div aria-hidden="true" className={`absolute inset-0 ${barBackground}`} />}
+
+        <div className="nav-logo relative">
           <Link href="/" onClick={close}>
             <h1 className="text-3xl sm:text-4xl cursor-pointer ">
               Ani e&i
@@ -76,7 +92,7 @@ const Navbar = ({ light = false }: Props) => {
           aria-label={isOpen ? "Close menu" : "Open menu"}
           aria-expanded={isOpen} // tells screen readers if the menu is open
           aria-controls="nav-menu"
-          className="relative z-10 h-12 w-12 mr-2 cursor-pointer rounded-full bg-[#E8E2D0] text-gray-900"
+          className={`relative z-10 h-12 w-12 mr-2 cursor-pointer rounded-full ${MENU_COLOURS}`}
         >
           <span className={`${line} ${isOpen ? "rotate-45" : "-translate-y-[7px]"}`} />
           <span className={`${line} ${isOpen ? "opacity-0" : "opacity-100"}`} />
@@ -94,7 +110,7 @@ const Navbar = ({ light = false }: Props) => {
         id="nav-menu"
         aria-label="Main menu"
         inert={!isOpen}
-        className={`absolute right-2 sm:right-6 top-2 w-56 origin-[calc(100%-40px)_36px] rounded-lg bg-[#E8E2D0] text-gray-900 shadow-lg transition duration-300 ease-out ${
+        className={`absolute right-2 sm:right-6 top-2 w-56 origin-[calc(100%-40px)_36px] rounded-lg ${MENU_COLOURS} shadow-lg transition duration-300 ease-out ${
           isOpen ? "scale-100 opacity-100" : "pointer-events-none scale-0 opacity-0"
         }`}
       >
@@ -105,7 +121,7 @@ const Navbar = ({ light = false }: Props) => {
           <h2 className="font-(family-name:--heading-font) text-2xl">Menu</h2>
         </div>
 
-        <ul className="px-6 pt-1 pb-5 text-left">
+        <ul className="px-6 pt-1 pb-3 text-left">
           {NAVBAR.map((item) => (
             <li key={item.id}>
               {/* py-2 + text-lg ≈ 44px tall: easy to tap on phones */}
@@ -119,6 +135,11 @@ const Navbar = ({ light = false }: Props) => {
             </li>
           ))}
         </ul>
+
+        {/* Light / dark mode switch, under a thin line */}
+        <div className="mx-6 border-t border-black/10 dark:border-white/10 pt-2 pb-4">
+          <ThemeToggle />
+        </div>
       </nav>
     </header>
   );

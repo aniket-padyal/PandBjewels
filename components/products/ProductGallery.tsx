@@ -16,7 +16,7 @@ const ProductGallery = ({ images, productName }: Props) => {
 
   if (images.length === 0) {
     return (
-      <div className="flex aspect-square items-center justify-center rounded bg-gray-100 text-gray-400">
+      <div className="flex aspect-square items-center justify-center rounded bg-gray-100 dark:bg-white/5 text-gray-400 dark:text-gray-500">
         Photo coming soon
       </div>
     );
@@ -27,7 +27,7 @@ const ProductGallery = ({ images, productName }: Props) => {
   return (
     <div>
       {/* Big photo */}
-      <div className="relative aspect-square overflow-hidden rounded bg-gray-100">
+      <div className="relative aspect-square overflow-hidden rounded bg-gray-100 dark:bg-white/5">
         <Image
           src={current.image_url}
           alt={current.alt_text ?? productName}
@@ -51,7 +51,7 @@ const ProductGallery = ({ images, productName }: Props) => {
               aria-label={`Show photo ${index + 1}`}
               aria-current={index === selected}
               className={`relative h-20 w-20 shrink-0 overflow-hidden rounded border-2 ${
-                index === selected ? "border-gray-900" : "border-transparent opacity-70 hover:opacity-100"
+                index === selected ? "border-gray-900 dark:border-[#E8E2D0]" : "border-transparent opacity-70 hover:opacity-100"
               }`}
             >
               <Image
