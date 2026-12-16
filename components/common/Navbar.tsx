@@ -1,6 +1,6 @@
 "use client"; // Runs in the browser: it remembers whether the menu is open
 
-// Top bar: logo on the left, menu button on the right.
+// Top bar: logo on the left, basket icon + menu button on the right.
 // Tapping the button turns ☰ into ✕ (animated, the button doesn't move),
 // and a cream menu card grows out of the button. Closing shrinks it back in.
 // <Link> renders a normal <a> tag, but moves between pages without a full reload.
@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { NAVBAR } from "@/lib/constants";
 import ThemeToggle from "@/components/common/ThemeToggle";
+import { useBasket } from "@/lib/use-basket";
 
 // Colours of the menu card AND the round button (they must match so the card
 // looks like it grows out of the button). Cream in light mode, dark brown in dark mode.
@@ -41,7 +42,15 @@ const Navbar = ({ light = false }: Props) => {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen]);
 
-  // Text colour of the bar (logo)
+  // How many products are in the inquiry basket (0 while the page first loads)
+  const basketCount = useBasket().items.length;
+
+  // The count bubble: dark on the light bar, cream on the homepage's dark photos
+  const badgeColours = light
+    ? "bg-gray-900 text-white dark:bg-[#E8E2D0] dark:text-gray-900"
+    : "bg-[#E8E2D0] text-gray-900";
+
+  // Text colour of the bar (logo, basket icon)
   const barText = light ? "text-gray-900 dark:text-[#E8E2D0]" : "text-[#E8E2D0]";
 
   // The see-through blurred background of the light bar. It lives on its OWN
@@ -85,19 +94,53 @@ const Navbar = ({ light = false }: Props) => {
             Round cream background (same colour as the menu card): it looks like
             a small piece of the card, so opening/closing blends in smoothly.
             mr-2 = 16px gap between the button and the card's right edge when open. */}
-        <button
-          ref={buttonRef}
-          type="button"
-          onClick={() => setIsOpen((open) => !open)}
-          aria-label={isOpen ? "Close menu" : "Open menu"}
-          aria-expanded={isOpen} // tells screen readers if the menu is open
-          aria-controls="nav-menu"
-          className={`relative z-10 h-12 w-12 mr-2 cursor-pointer rounded-full ${MENU_COLOURS}`}
-        >
-          <span className={`${line} ${isOpen ? "rotate-45" : "-translate-y-[7px]"}`} />
-          <span className={`${line} ${isOpen ? "opacity-0" : "opacity-100"}`} />
-          <span className={`${line} ${isOpen ? "-rotate-45" : "translate-y-[7px]"}`} />
-        </button>
+        <div className="relative flex items-center gap-1">
+          {/* Basket icon with the number of products in the basket.
+              The number is hidden when the basket is empty. */}
+          <Link
+            href="/basket"
+            onClick={close}
+            aria-label={`Inquiry basket, ${basketCount} ${basketCount === 1 ? "product" : "products"}`}
+            className="relative flex h-12 w-12 items-center justify-center rounded-full hover:opacity-70 transition-opacity"
+          >
+            {/* Shopping bag outline, drawn in the text colour (currentColor) */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M5 8h14l-1 12H6L5 8Z" />
+              <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+            </svg>
+            {basketCount > 0 && (
+              <span
+                aria-hidden="true"
+                className={`absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-bold ${badgeColours}`}
+              >
+                {basketCount}
+              </span>
+            )}
+          </Link>
+  
+          <button
+            ref={buttonRef}
+            type="button"
+            onClick={() => setIsOpen((open) => !open)}
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isOpen} // tells screen readers if the menu is open
+            aria-controls="nav-menu"
+            className={`relative z-10 h-12 w-12 mr-2 cursor-pointer rounded-full ${MENU_COLOURS}`}
+          >
+            <span className={`${line} ${isOpen ? "rotate-45" : "-translate-y-[7px]"}`} />
+            <span className={`${line} ${isOpen ? "opacity-0" : "opacity-100"}`} />
+            <span className={`${line} ${isOpen ? "-rotate-45" : "translate-y-[7px]"}`} />
+          </button>
+        </div>
       </div>
 
       {/* The menu card: fixed width, in the top-right corner, under the button.

@@ -1,4 +1,5 @@
 // The text side of the product page: name, price, MOQ, lot size, material, description.
+import AddToBasketButton from "@/components/basket/AddToBasketButton";
 import { formatPriceRange } from "@/lib/format";
 import type { ProductDetail } from "@/types/product";
 
@@ -30,6 +31,10 @@ const ProductDetails = ({ product }: Props) => {
 
       <p className="mt-4 text-2xl">{price}</p>
       <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">Wholesale price per piece</p>
+
+      <div className="mt-6">
+        <AddToBasketButton product={product} />
+      </div>
 
       <dl className="mt-6 divide-y divide-gray-200 dark:divide-white/10 border-y border-gray-200 dark:border-white/10">
         {facts.map((fact) => (
