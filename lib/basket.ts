@@ -4,34 +4,14 @@
 // All basket logic lives here. Components don't touch localStorage directly:
 // they read the basket with the useBasket() hook (lib/use-basket.ts) and change
 // it with addToBasket / setQuantity / removeFromBasket / clearBasket below.
+import { normaliseQuantity } from "@/lib/quantity";
 import type { BasketItem } from "@/types/basket";
 import type { ProductDetail } from "@/types/product";
 
 const STORAGE_KEY = "inquiry-basket";
 
-// Upper limit for one product, to stop silly values like 99999999999
-export const MAX_QUANTITY = 100_000;
-
-// ---------- Quantity rules ----------
-
-// Allowed quantities are: MOQ, MOQ + 1 lot, MOQ + 2 lots, ...
-// e.g. MOQ 50, lot size 10 → 50, 60, 70...
-// - below the MOQ (or not a number) → the MOQ
-// - between two steps (e.g. 55) → rounded UP to the next step (60)
-// - above MAX_QUANTITY → the biggest allowed step below it
-export function normaliseQuantity(quantity: number, moq: number, lotSize: number): number {
-  if (!Number.isFinite(quantity) || quantity <= moq) return moq;
-
-  const lotsAboveMoq = Math.ceil((quantity - moq) / lotSize);
-  const maxLots = Math.max(0, Math.floor((MAX_QUANTITY - moq) / lotSize));
-
-  return moq + Math.min(lotsAboveMoq, maxLots) * lotSize;
-}
-
-// The biggest quantity allowed for this product (used to disable the + button)
-export function maxQuantity(moq: number, lotSize: number): number {
-  return normaliseQuantity(MAX_QUANTITY, moq, lotSize);
-}
+// The quantity rules (MOQ, steps of one lot) live in lib/quantity.ts,
+// because the server uses them too.
 
 // ---------- Reading saved data safely ----------
 
