@@ -119,7 +119,7 @@ Never start the next step on your own.
 ### Admin panel
 
 - [x] 12. Admin login (Supabase Auth) and role protection. _Done when:_ a normal visitor cannot open `/admin` or its API routes.
-- [ ] 13. Product management: add, edit, delete, image upload, hide/show product. _Done when:_ the owner can add a product without touching code.
+- [x] 13. Product management: add, edit, delete, image upload, hide/show product. _Done when:_ the owner can add a product without touching code.
 - [ ] 14. Inquiry management: list, filters, details, status (New, Contacted, Sample sent, Won, Lost), owner notes. _Done when:_ the owner can track an inquiry from New to Won.
 - [ ] 15. Stats dashboard: inquiries per day/week, most inquired products, buyer countries, inquiry status counts, date-range chart. _Done when:_ numbers match the inquiries list.
 
@@ -141,4 +141,4 @@ Never start the next step on your own.
 
 ## Current step
 
-Step: 13 (update this line as we progress)
+Step: 14 (update this line as we progress)
