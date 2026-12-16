@@ -1,4 +1,5 @@
 // Reading products from Supabase. Server-only: uses the server Supabase client.
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { cleanSearchText } from "@/lib/catalogue-filters";
 import type {
@@ -7,6 +8,7 @@ import type {
   Category,
   FilterOptions,
   Product,
+  ProductDetail,
   ProductImage,
 } from "@/types/product";
 
@@ -110,6 +112,58 @@ function sortRows(rows: ProductRow[], sort: CatalogueFilters["sort"]): ProductRo
     }
   });
 }
+
+// The shape Supabase sends back for the detail query below
+type ProductDetailRow = Product & {
+  category: Pick<Category, "name" | "slug">;
+  images: Pick<ProductImage, "id" | "image_url" | "alt_text" | "sort_order">[];
+};
+
+// One published product by its URL slug, e.g. "necklace-design-01".
+// Returns null when there's no such product, or it's hidden (RLS doesn't return drafts).
+//
+// cache() = if the page AND the tab title (generateMetadata) both ask for the
+// same slug during one visit, Supabase is only asked once.
+export const getPublishedProductBySlug = cache(
+  async (slug: string): Promise<ProductDetail | null> => {
+    // Same rule as the database. Anything else can't be a real product,
+    // so don't bother the database with it.
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) {
+      return null;
+    }
+
+    const supabase = await createClient();
+
+    const { data, error } = await supabase
+      .from("products")
+      .select(
+        `*,
+         category:categories(name, slug),
+         images:product_images(id, image_url, alt_text, sort_order)`,
+      )
+      .eq("slug", slug)
+      .eq("is_published", true)
+      // maybeSingle = "I expect 0 or 1 rows": gives null instead of an error when there's none
+      .maybeSingle();
+
+    if (error) {
+      throw new Error(`Could not load product: ${error.message}`);
+    }
+    if (!data) {
+      return null;
+    }
+
+    const { images, ...product } = data as ProductDetailRow;
+
+    return {
+      ...product,
+      // Main photo (sort_order 0) first, then the rest in order
+      images: [...images]
+        .sort((a, b) => a.sort_order - b.sort_order)
+        .map(({ id, image_url, alt_text }) => ({ id, image_url, alt_text })),
+    };
+  },
+);
 
 // What the filter dropdowns can offer: all categories, and every material
 // that a published product uses (each value once, A–Z).
