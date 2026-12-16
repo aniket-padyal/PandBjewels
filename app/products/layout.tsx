@@ -9,8 +9,8 @@ export default function ProductsLayout({
   return (
     <>
       <Navbar light />
-      {/* pt-32 pushes the content below the fixed navbar */}
-      <main className="min-h-svh pt-32">{children}</main>
+      {/* pt-28 pushes the content below the fixed navbar (≈ 88px tall) */}
+      <main className="min-h-svh pt-28">{children}</main>
       <Footer />
     </>
   );
