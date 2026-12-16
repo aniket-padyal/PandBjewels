@@ -3,7 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import DeleteProductButton from "@/components/admin/DeleteProductButton";
 import ProductForm from "@/components/admin/ProductForm";
-import { getProductForAdmin, getProductFormOptions } from "@/lib/admin-products";
+import ProductImages from "@/components/admin/ProductImages";
+import {
+  getProductForAdmin,
+  getProductFormOptions,
+  getProductImagesForAdmin,
+} from "@/lib/admin-products";
 import { requireAdmin } from "@/lib/auth/admin";
 import { productToFormValues } from "@/lib/product-validation";
 import { updateProduct } from "../actions";
@@ -22,9 +27,10 @@ export default async function EditProductPage({ params, searchParams }: Props) {
   const productId = /^\d{1,12}$/.test(id) ? Number(id) : null;
   if (!productId) notFound();
 
-  const [product, { categories, materials }] = await Promise.all([
+  const [product, { categories, materials }, images] = await Promise.all([
     getProductForAdmin(productId),
     getProductFormOptions(),
+    getProductImagesForAdmin(productId),
   ]);
   if (!product) notFound();
 
@@ -51,6 +57,10 @@ export default async function EditProductPage({ params, searchParams }: Props) {
           Product added. {product.is_published ? "It's live on the website." : "It's hidden until you tick Published."}
         </p>
       )}
+
+      <div className="mt-6 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#1c1a16] p-5 sm:p-8">
+        <ProductImages productId={product.id} productName={product.name} images={images} />
+      </div>
 
       <div className="mt-6 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#1c1a16] p-5 sm:p-8">
         {/* key: a fresh form when switching between products */}

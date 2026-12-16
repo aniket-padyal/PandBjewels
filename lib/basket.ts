@@ -4,6 +4,7 @@
 // All basket logic lives here. Components don't touch localStorage directly:
 // they read the basket with the useBasket() hook (lib/use-basket.ts) and change
 // it with addToBasket / setQuantity / removeFromBasket / clearBasket below.
+import { PUBLIC_IMAGE_PREFIX } from "@/lib/product-images";
 import { normaliseQuantity } from "@/lib/quantity";
 import type { BasketItem } from "@/types/basket";
 import type { ProductDetail } from "@/types/product";
@@ -21,10 +22,13 @@ const isPositiveWholeNumber = (value: unknown): value is number =>
 const isPriceOrNull = (value: unknown): value is number | null =>
   value === null || (typeof value === "number" && Number.isInteger(value) && value >= 0);
 
-// Only our own photos (paths like "/product-img/x.jpeg") are allowed.
+// Only OUR photos are allowed: the demo photos on our own site ("/product-img/x.jpeg")
+// and photos in our Supabase product-images bucket (Step 13b).
 // next/image refuses other websites' images, and this also blocks junk values.
-const isLocalImagePath = (value: unknown): value is string =>
-  typeof value === "string" && value.startsWith("/") && !value.startsWith("//");
+const isAllowedImageUrl = (value: unknown): value is string =>
+  typeof value === "string" &&
+  !value.includes("..") &&
+  ((value.startsWith("/") && !value.startsWith("//")) || value.startsWith(PUBLIC_IMAGE_PREFIX));
 
 // Saved data could be old, broken, or edited by hand in the browser.
 // This checks one saved item and returns a clean copy, or null if it's unusable.
@@ -49,7 +53,7 @@ function cleanItem(value: unknown): BasketItem | null {
     productId: item.productId,
     slug: item.slug,
     name: item.name,
-    imageUrl: isLocalImagePath(item.imageUrl) ? item.imageUrl : null,
+    imageUrl: isAllowedImageUrl(item.imageUrl) ? item.imageUrl : null,
     moq: item.moq,
     lotSize: item.lotSize,
     priceMinPaise: item.priceMinPaise,

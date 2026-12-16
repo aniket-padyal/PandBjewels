@@ -59,6 +59,23 @@ export async function getProductForAdmin(id: number): Promise<Product | null> {
   return (data as Product | null) ?? null;
 }
 
+// A product's photos, main photo (lowest sort_order) first
+export async function getProductImagesForAdmin(
+  productId: number,
+): Promise<Pick<ProductImage, "id" | "image_url" | "sort_order">[]> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("product_images")
+    .select("id, image_url, sort_order")
+    .eq("product_id", productId)
+    .order("sort_order")
+    .order("id");
+
+  if (error) throw new Error(`Could not load photos: ${error.message}`);
+  return (data ?? []) as Pick<ProductImage, "id" | "image_url" | "sort_order">[];
+}
+
 // For the form: all categories, and every material already used (as suggestions)
 export async function getProductFormOptions(): Promise<{
   categories: Pick<Category, "id" | "name">[];
