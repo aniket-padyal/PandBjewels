@@ -34,7 +34,7 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <section className="px-4 sm:px-8">
-      <Link href="/products" className="text-sm text-gray-600 hover:text-gray-900">
+      <Link href="/products" className="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-[#E8E2D0]">
         ← Back to catalogue
       </Link>
 

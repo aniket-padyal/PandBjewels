@@ -37,14 +37,14 @@ export default async function ProductsPage({ searchParams }: Props) {
     <section>
       <div className="px-4 sm:px-8">
         <h1 className="text-4xl sm:text-5xl">Catalogue</h1>
-        <p className="mt-2 text-gray-600">
+        <p className="mt-2 text-gray-600 dark:text-gray-400">
           Wholesale prices per piece. Minimum order quantity (MOQ) applies.
         </p>
       </div>
 
       <CatalogueFilters filters={filters} options={options} />
 
-      <p className="px-4 sm:px-8 text-sm text-gray-600">
+      <p className="px-4 sm:px-8 text-sm text-gray-600 dark:text-gray-400">
         {products.length} {products.length === 1 ? "product" : "products"}
       </p>
 

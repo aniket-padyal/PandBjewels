@@ -16,7 +16,7 @@ type Props = {
 const SEARCH_DELAY_MS = 300; // wait this long after the last keypress before searching
 
 const selectClasses =
-  "w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm focus:border-gray-900 focus:outline-none";
+  "w-full rounded border border-gray-300 dark:border-white/20 bg-white dark:bg-[#1c1a16] px-3 py-2 text-sm focus:border-gray-900 dark:focus:border-[#E8E2D0] focus:outline-none";
 
 const CatalogueFilters = ({ filters, options }: Props) => {
   const router = useRouter();
@@ -133,12 +133,12 @@ const CatalogueFilters = ({ filters, options }: Props) => {
 
       <div className="mt-2 flex h-6 items-center gap-4 text-sm">
         {hasActiveFilters(filters) && (
-          <button type="button" onClick={clearAll} className="underline hover:text-gray-600">
+          <button type="button" onClick={clearAll} className="underline hover:text-gray-600 dark:hover:text-gray-300">
             Clear filters
           </button>
         )}
         {/* aria-live: screen readers announce when this text changes */}
-        <span aria-live="polite" className="text-gray-500">
+        <span aria-live="polite" className="text-gray-500 dark:text-gray-400">
           {isPending ? "Updating…" : ""}
         </span>
       </div>

@@ -3,7 +3,8 @@ import Link from "next/link";
 
 const Footer = () => {
   return (
-    <footer className="bg-gray-900 text-gray-300 mt-16">
+    // Dark mode: a bit darker than the page + a thin top line, so it still stands apart
+    <footer className="bg-gray-900 text-gray-300 mt-16 dark:bg-[#0c0b09] dark:border-t dark:border-white/10">
       <div className="container mx-auto px-6 py-10 flex flex-col md:flex-row justify-between items-center gap-6">
         <h1 className="text-2xl font-semibold text-white">Ani e&i</h1>
 

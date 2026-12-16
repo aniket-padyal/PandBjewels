@@ -23,18 +23,18 @@ const ProductDetails = ({ product }: Props) => {
 
   return (
     <div>
-      <p className="text-xs uppercase tracking-wide text-gray-500">
+      <p className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
         {product.category.name}
       </p>
       <h1 className="mt-1 text-4xl sm:text-5xl">{product.name}</h1>
 
       <p className="mt-4 text-2xl">{price}</p>
-      <p className="mt-1 text-sm text-gray-600">Wholesale price per piece</p>
+      <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">Wholesale price per piece</p>
 
-      <dl className="mt-6 divide-y divide-gray-200 border-y border-gray-200">
+      <dl className="mt-6 divide-y divide-gray-200 dark:divide-white/10 border-y border-gray-200 dark:border-white/10">
         {facts.map((fact) => (
           <div key={fact.label} className="flex justify-between gap-4 py-3 text-sm">
-            <dt className="text-gray-600">{fact.label}</dt>
+            <dt className="text-gray-600 dark:text-gray-400">{fact.label}</dt>
             <dd className="text-right font-medium">{fact.value}</dd>
           </div>
         ))}
@@ -44,7 +44,7 @@ const ProductDetails = ({ product }: Props) => {
         <div className="mt-6">
           <h2 className="text-lg font-bold">Description</h2>
           {/* whitespace-pre-line keeps the line breaks the owner typed */}
-          <p className="mt-2 whitespace-pre-line text-gray-700">{product.description}</p>
+          <p className="mt-2 whitespace-pre-line text-gray-700 dark:text-gray-300">{product.description}</p>
         </div>
       )}
     </div>

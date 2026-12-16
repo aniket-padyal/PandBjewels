@@ -22,7 +22,7 @@ const ProductCard = ({ product }: Props) => {
     <Link href={`/products/${product.slug}`} className="product w-full flex flex-col">
       {/* image: square box, photo fills it. next/image resizes the photo and
           lazy-loads it (only downloads when it's about to scroll into view). */}
-      <div className="relative aspect-square overflow-hidden rounded bg-gray-100">
+      <div className="relative aspect-square overflow-hidden rounded bg-gray-100 dark:bg-white/5">
         {product.mainImage ? (
           <Image
             className="object-cover transition-transform duration-400 ease-out hover:scale-95"
@@ -34,7 +34,7 @@ const ProductCard = ({ product }: Props) => {
             sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-gray-400">
+          <div className="flex h-full items-center justify-center text-sm text-gray-400 dark:text-gray-500">
             Photo coming soon
           </div>
         )}
@@ -42,12 +42,12 @@ const ProductCard = ({ product }: Props) => {
 
       {/* information */}
       <div className="p-2">
-        <p className="text-xs uppercase tracking-wide text-gray-500">
+        <p className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
           {product.category.name}
         </p>
         <p className="text-base sm:text-lg font-bold mb-1">{product.name}</p>
         <p className="text-base sm:text-lg">{price}</p>
-        <p className="mt-1 text-sm text-gray-600">
+        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
           MOQ {product.moq} pcs · Lot of {product.lot_size}
         </p>
       </div>
