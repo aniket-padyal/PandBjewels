@@ -3,6 +3,7 @@
 // the owner's private notes.
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import DeleteInquiryButton from "@/components/admin/DeleteInquiryButton";
 import InquiryNotesForm from "@/components/admin/InquiryNotesForm";
 import InquiryStatusBadge from "@/components/admin/InquiryStatusBadge";
 import InquiryStatusForm from "@/components/admin/InquiryStatusForm";
@@ -168,6 +169,18 @@ export default async function AdminInquiryPage({ params }: Props) {
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Private: only admins see these.</p>
             <div className="mt-3">
               <InquiryNotesForm action={updateInquiryNotes.bind(null, inquiry.id)} currentNotes={inquiry.owner_notes} />
+            </div>
+          </section>
+
+          {/* Red box: deleting can't be undone */}
+          <section className="rounded-lg border border-red-700/30 dark:border-red-400/30 p-5">
+            <h2 className="font-bold">Delete inquiry</h2>
+            <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+              For spam or test inquiries. Removes it for good, and it no longer counts in the stats.
+              To close a real lead, set the status to &quot;Lost&quot; instead.
+            </p>
+            <div className="mt-4">
+              <DeleteInquiryButton inquiryId={inquiry.id} buyerName={inquiry.name} />
             </div>
           </section>
         </div>
