@@ -36,6 +36,7 @@ function databaseError(
 
 // The public pages show the new data straight away
 function refreshPublicPages(slug?: string) {
+  revalidatePath("/"); // homepage: New arrivals + Shop by category
   revalidatePath("/products");
   if (slug) revalidatePath(`/products/${slug}`);
   revalidatePath("/admin/products");

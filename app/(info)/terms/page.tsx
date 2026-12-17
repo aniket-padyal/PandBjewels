@@ -3,12 +3,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import InfoPage from "@/components/info/InfoPage";
+import { pageMetadata } from "@/lib/seo";
 import { BUSINESS, ORDERING, RETURNS } from "@/lib/business-info";
 
-export const metadata: Metadata = {
-  title: `Terms and conditions | ${BUSINESS.name}`,
+export const metadata: Metadata = pageMetadata({
+  title: "Terms and conditions",
   description: `The terms for using the ${BUSINESS.name} website and placing wholesale orders.`,
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

@@ -9,9 +9,12 @@ import type { CatalogueProduct } from "@/types/product";
 
 type Props = {
   product: CatalogueProduct;
+  // true for the first cards, which are visible straight away: their photo
+  // downloads first instead of waiting (faster first screen on phones)
+  preload?: boolean;
 };
 
-const ProductCard = ({ product }: Props) => {
+const ProductCard = ({ product, preload = false }: Props) => {
   const price = formatPriceRange(
     product.price_min_paise,
     product.price_max_paise,
@@ -29,6 +32,7 @@ const ProductCard = ({ product }: Props) => {
             src={product.mainImage.image_url}
             alt={product.mainImage.alt_text ?? product.name}
             fill
+            preload={preload}
             // Roughly how wide the card is at each screen size,
             // so phones download small photos instead of big ones.
             sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw"

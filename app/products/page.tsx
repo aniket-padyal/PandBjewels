@@ -5,10 +5,16 @@ import CatalogueFilters from "@/components/products/CatalogueFilters";
 import ProductGrid from "@/components/products/ProductGrid";
 import { hasActiveFilters, parseCatalogueFilters, type RawSearchParams } from "@/lib/catalogue-filters";
 import { getFilterOptions, getPublishedProducts } from "@/lib/products";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Catalogue | Ani-e&i",
-};
+// Filtered addresses (?category=…, ?q=…) all point Google to /products as
+// the main page (the "canonical" address), so they don't count as copies.
+export const metadata: Metadata = pageMetadata({
+  title: "Catalogue",
+  description:
+    "Browse our wholesale imitation jewellery catalogue: MOQ, lot size and price range per piece for every design. Add designs to your inquiry basket and get a quote.",
+  path: "/products",
+});
 
 type Props = {
   // The URL values, e.g. ?category=necklace → { category: "necklace" }
@@ -50,6 +56,7 @@ export default async function ProductsPage({ searchParams }: Props) {
 
       <ProductGrid
         products={products}
+        preloadCount={2}
         emptyMessage={
           filtered
             ? "No products match your filters. Try a different search or clear the filters."

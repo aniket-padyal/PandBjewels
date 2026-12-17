@@ -6,20 +6,38 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductDetails from "@/components/products/ProductDetails";
 import ProductGallery from "@/components/products/ProductGallery";
+import { formatPriceRange } from "@/lib/format";
 import { getPublishedProductBySlug } from "@/lib/products";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
-// Browser tab title, e.g. "Necklace Design 01 | Ani-e&i"
+// Tab title, Google description and WhatsApp preview for this product.
+// The preview shows the product's main photo, e.g.
+//   Necklace Design 01 | Ani e&i
+//   Necklace in Kundan. MOQ 24 pcs, lot of 12. ₹180 – ₹250 / piece. …
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await getPublishedProductBySlug(slug);
+  if (!product) return { title: "Product not found" };
 
-  return {
-    title: product ? `${product.name} | Ani-e&i` : "Product not found | Ani-e&i",
-  };
+  const facts = [
+    `${product.category.name}${product.material ? ` in ${product.material}` : ""}${product.product_code ? ` (${product.product_code})` : ""}.`,
+    `MOQ ${product.moq} pcs, lot of ${product.lot_size}.`,
+    `${formatPriceRange(product.price_min_paise, product.price_max_paise, product.contact_for_price)}.`,
+    "Wholesale imitation jewellery, send an inquiry for a quote.",
+  ].join(" ");
+
+  const main = product.images[0];
+  return pageMetadata({
+    title: product.name,
+    // Google shows about 160 characters
+    description: facts.length > 160 ? `${facts.slice(0, 157)}…` : facts,
+    path: `/products/${product.slug}`,
+    image: main ? { url: main.image_url, alt: main.alt_text ?? product.name } : undefined,
+  });
 }
 
 export default async function ProductPage({ params }: Props) {

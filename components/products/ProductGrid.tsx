@@ -6,6 +6,9 @@ import type { CatalogueProduct } from "@/types/product";
 type Props = {
   products: CatalogueProduct[];
   emptyMessage?: string; // shown when there are no products
+  // How many of the first cards load their photo first (the catalogue:
+  // the top row on a phone). 0 = none, e.g. further down the homepage.
+  preloadCount?: number;
 };
 
 // Shared with app/products/loading.tsx so the skeleton has the same layout.
@@ -15,6 +18,7 @@ export const GRID_CLASSES =
 const ProductGrid = ({
   products,
   emptyMessage = "No products yet. Please check back soon.",
+  preloadCount = 0,
 }: Props) => {
   if (products.length === 0) {
     return <p className="p-8 text-center text-gray-500 dark:text-gray-400">{emptyMessage}</p>;
@@ -22,8 +26,8 @@ const ProductGrid = ({
 
   return (
     <div className={GRID_CLASSES}>
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+      {products.map((product, i) => (
+        <ProductCard key={product.id} product={product} preload={i < preloadCount} />
       ))}
     </div>
   );

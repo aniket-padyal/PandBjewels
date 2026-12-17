@@ -1,5 +1,6 @@
 // Reading products from Supabase. Server-only: uses the server Supabase client.
 import { cache } from "react";
+import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { cleanSearchText } from "@/lib/catalogue-filters";
 import type {
@@ -69,16 +70,86 @@ export async function getPublishedProducts(
   // so we tell TypeScript what the rows look like. ProductRow matches the select above.
   const rows = (data ?? []) as ProductRow[];
 
-  return sortRows(rows, filters.sort).map(({ category, images, ...product }) => {
-    // Main photo = the image with the lowest sort_order (0 = main).
-    const main = [...images].sort((a, b) => a.sort_order - b.sort_order)[0];
+  return sortRows(rows, filters.sort).map(toCatalogueProduct);
+}
 
-    return {
-      ...product,
-      category: { name: category.name, slug: category.slug },
-      mainImage: main ? { image_url: main.image_url, alt_text: main.alt_text } : null,
-    };
-  });
+// A database row → the shape the product cards use
+function toCatalogueProduct({ category, images, ...product }: ProductRow): CatalogueProduct {
+  // Main photo = the image with the lowest sort_order (0 = main).
+  const main = [...images].sort((a, b) => a.sort_order - b.sort_order)[0];
+
+  return {
+    ...product,
+    category: { name: category.name, slug: category.slug },
+    mainImage: main ? { image_url: main.image_url, alt_text: main.alt_text } : null,
+  };
+}
+
+// ---------- Homepage and sitemap (Step 17) ----------
+// These use the cookie-free public connection, so those pages can be built
+// once and kept ready (see lib/supabase/public.ts).
+
+const CARD_COLUMNS = `*,
+  category:categories(name, slug, sort_order),
+  images:product_images(image_url, alt_text, sort_order)`;
+
+// The newest published products, for "New arrivals" on the homepage
+export async function getNewestProducts(limit: number): Promise<CatalogueProduct[]> {
+  const { data, error } = await createPublicClient()
+    .from("products")
+    .select(CARD_COLUMNS)
+    .eq("is_published", true)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) throw new Error(`Could not load new arrivals: ${error.message}`);
+  return ((data ?? []) as ProductRow[]).map(toCatalogueProduct);
+}
+
+export type CategoryShowcase = {
+  slug: string;
+  name: string;
+  image: { image_url: string; alt_text: string | null };
+};
+
+// "Shop by category" on the homepage: each category with the main photo of
+// its newest published product. Categories without any photo are left out.
+export async function getCategoryShowcase(): Promise<CategoryShowcase[]> {
+  const { data, error } = await createPublicClient()
+    .from("products")
+    .select(CARD_COLUMNS)
+    .eq("is_published", true)
+    .order("created_at", { ascending: false })
+    .limit(500); // plenty for a catalogue; the newest come first
+
+  if (error) throw new Error(`Could not load categories: ${error.message}`);
+
+  // Keep the first (newest) product with a photo for each category
+  const byCategory = new Map<string, { showcase: CategoryShowcase; order: number }>();
+  for (const row of (data ?? []) as ProductRow[]) {
+    const { mainImage, category } = toCatalogueProduct(row);
+    if (!mainImage || byCategory.has(category.slug)) continue;
+    byCategory.set(category.slug, {
+      showcase: { slug: category.slug, name: category.name, image: mainImage },
+      order: row.category.sort_order,
+    });
+  }
+
+  // In the owner's category order (the same as the catalogue)
+  return [...byCategory.values()].sort((a, b) => a.order - b.order).map((entry) => entry.showcase);
+}
+
+// Every published product's address, for the sitemap
+export async function getSitemapProducts(): Promise<Pick<Product, "slug" | "created_at">[]> {
+  const { data, error } = await createPublicClient()
+    .from("products")
+    .select("slug, created_at")
+    .eq("is_published", true)
+    .order("created_at", { ascending: false })
+    .limit(5000);
+
+  if (error) throw new Error(`Could not load products for the sitemap: ${error.message}`);
+  return (data ?? []) as Pick<Product, "slug" | "created_at">[];
 }
 
 // Sorting happens here (not in the database) because "default" sorts by the

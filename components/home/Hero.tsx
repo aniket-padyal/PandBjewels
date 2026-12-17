@@ -4,6 +4,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 
@@ -199,24 +200,30 @@ function Hero() {
       <Navbar />
 
       <section className="relative w-full h-dvh overflow-hidden bg-[#E8E2D0] text-[#f1e421]    ">
+        {/* next/image sends each screen a photo of the right size (much smaller
+            files on phones). alt="": the photos are decoration, the title
+            below says what the page is about. GSAP animates the .intro-img
+            boxes, not the photos, so the animation is unchanged.
+            All five are visible in the intro, so they load straight away
+            (loading="eager"); the big final photo loads first (preload). */}
         <div className="intro-img">
-          <img src={img1} />
+          <Image src={img1} alt="" fill sizes="100vw" loading="eager" />
         </div>
 
         <div className="intro-img">
-          <img src={img2} />
+          <Image src={img2} alt="" fill sizes="100vw" loading="eager" />
         </div>
 
         <div className="intro-img hero-img">
-          <img src={img3} />
+          <Image src={img3} alt="" fill sizes="100vw" preload />
         </div>
 
         <div className="intro-img">
-          <img src={img4} />
+          <Image src={img4} alt="" fill sizes="100vw" loading="eager" />
         </div>
 
         <div className="intro-img">
-          <img src={img5} />
+          <Image src={img5} alt="" fill sizes="100vw" loading="eager" />
         </div>
 
         <div className="hero-content absolute top-0 left-0 w-full h-screen py-[15svh] px-8 flex flex-col justify-between z-2  ">

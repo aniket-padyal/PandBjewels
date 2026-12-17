@@ -4,14 +4,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import InfoPage from "@/components/info/InfoPage";
+import { pageMetadata } from "@/lib/seo";
 import WhatsAppButton from "@/components/products/WhatsAppButton";
 import { BUSINESS, CONTACT_EMAIL, CONTACT_PHONE_TEXT } from "@/lib/business-info";
 import { WHATSAPP_NUMBER } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: `Contact | ${BUSINESS.name}`,
+export const metadata: Metadata = pageMetadata({
+  title: "Contact",
   description: `Contact ${BUSINESS.name}, imitation jewellery wholesaler in ${BUSINESS.city}, ${BUSINESS.country}: phone, WhatsApp and email.`,
-};
+  path: "/contact",
+});
 
 export default function ContactPage() {
   const place = [BUSINESS.address, `${BUSINESS.city}, ${BUSINESS.state}`, BUSINESS.country].filter(Boolean);

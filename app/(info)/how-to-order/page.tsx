@@ -3,12 +3,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import InfoPage from "@/components/info/InfoPage";
+import { pageMetadata } from "@/lib/seo";
 import { BUSINESS, ORDERING, RETURNS } from "@/lib/business-info";
 
-export const metadata: Metadata = {
-  title: `How to order | ${BUSINESS.name}`,
+export const metadata: Metadata = pageMetadata({
+  title: "How to order",
   description: `How to order wholesale imitation jewellery from ${BUSINESS.name}: send an inquiry, get a quote, order samples, pay the advance and receive your lot.`,
-};
+  path: "/how-to-order",
+});
 
 export default function HowToOrderPage() {
   return (
