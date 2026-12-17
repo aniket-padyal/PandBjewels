@@ -14,7 +14,9 @@ export type Inquiry = {
   email: string;
   message: string | null;
   status: InquiryStatus;
+  owner_notes: string | null; // private, admin only (Step 14)
   created_at: string;
+  updated_at: string | null; // when status or notes last changed; null = never
 };
 
 // One row of the `inquiry_items` table: one product in an inquiry.
@@ -31,6 +33,45 @@ export type InquiryItem = {
   contact_for_price: boolean;
   created_at: string;
 };
+
+// ---------- Admin panel (Step 14) ----------
+
+// One row of the admin inquiry list
+export type AdminInquiryRow = Pick<
+  Inquiry,
+  "id" | "name" | "company" | "country" | "status" | "created_at"
+> & {
+  itemCount: number; // how many different products were asked for
+};
+
+// The filters in the list page's web address, e.g. /admin/inquiries?status=new&q=priya
+export type InquiryListFilters = {
+  status: InquiryStatus | ""; // "" = all
+  q: string; // search text
+  country: string; // "" = all
+  page: number; // 1, 2, 3…
+};
+
+// One inquiry with its products, for the details page
+export type AdminInquiryDetails = Inquiry & {
+  items: Pick<
+    InquiryItem,
+    | "id"
+    | "product_id"
+    | "product_name"
+    | "product_code"
+    | "quantity"
+    | "price_min_paise"
+    | "price_max_paise"
+    | "contact_for_price"
+  >[];
+};
+
+// What the server sends back after saving the status or the notes
+export type InquiryUpdateState =
+  | { status: "idle" }
+  | { status: "saved" }
+  | { status: "error"; message: string };
 
 // ---------- The inquiry form ----------
 
