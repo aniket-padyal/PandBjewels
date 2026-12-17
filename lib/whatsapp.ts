@@ -18,6 +18,23 @@ export function whatsappLink(message: string): string | null {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
+// Admin panel (Step 14): a link to chat with a BUYER on WhatsApp.
+// WhatsApp needs the number with its country code. Buyers type it in many ways:
+//   "+44 7700 900123" → starts with + → use the digits as they are
+//   "98765 43210" from India (10 digits, no code) → add India's code 91
+//   anything else → we can't be sure of the country code → null (no button)
+export function buyerWhatsAppLink(phone: string, country: string, message: string): string | null {
+  const phoneDigits = phone.replace(/\D/g, "");
+  let number: string | null = null;
+
+  if (phone.trim().startsWith("+")) number = phoneDigits;
+  else if (country === "India" && phoneDigits.length === 10) number = `91${phoneDigits}`;
+  else if (country === "India" && phoneDigits.length === 12 && phoneDigits.startsWith("91")) number = phoneDigits;
+
+  if (!number || number.length < 8 || number.length > 15) return null;
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+}
+
 // The pre-filled message for one product, e.g.
 //   Hello, I'm interested in Necklace Design 01 (NK-101).
 //   MOQ: 24 pcs · Lot of 12

@@ -10,6 +10,18 @@ const rupees = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 2,
 });
 
+// Date and time in Indian time, e.g. "17 Dec 2026, 3:45 pm" (admin panel).
+// The time zone is fixed, so the server and the browser always agree.
+const dateTime = new Intl.DateTimeFormat("en-IN", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Asia/Kolkata",
+});
+
+export function formatDateTime(isoDate: string): string {
+  return dateTime.format(new Date(isoDate));
+}
+
 export function formatPaise(paise: number): string {
   return rupees.format(paise / 100);
 }
