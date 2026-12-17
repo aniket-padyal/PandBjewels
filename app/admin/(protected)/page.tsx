@@ -13,7 +13,7 @@ type Section = {
 const SECTIONS: Section[] = [
   { title: "Products", text: "Add, edit, hide and delete products.", href: "/admin/products", step: 13 },
   { title: "Inquiries", text: "See and track buyer inquiries.", href: "/admin/inquiries", step: 14 },
-  { title: "Stats", text: "Inquiries over time, top products, countries.", href: null, step: 15 },
+  { title: "Stats", text: "Inquiries over time, top products, countries.", href: "/admin/stats", step: 15 },
 ];
 
 const CARD = "block h-full rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#1c1a16] p-5";

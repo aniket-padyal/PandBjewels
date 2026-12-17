@@ -4,6 +4,7 @@
 // "Search" is pressed. The server page then loads the matching inquiries.
 import Link from "next/link";
 import { inquiryListHref, type StatusCounts } from "@/lib/admin-inquiries";
+import { formatDateRange, formatDateText } from "@/lib/india-dates";
 import { INQUIRY_STATUSES, STATUS_LABELS } from "@/lib/inquiry-status";
 import type { InquiryListFilters } from "@/types/inquiry";
 
@@ -15,6 +16,12 @@ type Props = {
 
 const INPUT =
   "w-full rounded border border-gray-300 dark:border-white/20 bg-white dark:bg-[#1c1a16] px-3 py-2 text-sm outline-none focus:border-gray-900 dark:focus:border-[#E8E2D0]";
+
+// "17 Nov – 17 Dec 2026", "from 17 Nov 2026" or "until 17 Dec 2026"
+function dateText(from: string, to: string): string {
+  if (from && to) return formatDateRange(from, to);
+  return from ? `from ${formatDateText(from)}` : `until ${formatDateText(to)}`;
+}
 
 const InquiryFilters = ({ filters, counts, countries }: Props) => {
   const tabs = [
@@ -54,6 +61,9 @@ const InquiryFilters = ({ filters, counts, countries }: Props) => {
       <form method="get" action="/admin/inquiries" className="grid gap-3 sm:grid-cols-[2fr_1fr_auto]">
         {/* Keep the chosen tab when searching */}
         {filters.status && <input type="hidden" name="status" value={filters.status} />}
+        {/* Keep the dates (from a stats page link) too */}
+        {filters.from && <input type="hidden" name="from" value={filters.from} />}
+        {filters.to && <input type="hidden" name="to" value={filters.to} />}
 
         <label>
           <span className="sr-only">Search inquiries</span>
@@ -88,7 +98,7 @@ const InquiryFilters = ({ filters, counts, countries }: Props) => {
           </button>
           {hasSearch && (
             <Link
-              href={inquiryListHref({ status: filters.status, q: "", country: "", page: 1 })}
+              href={inquiryListHref({ ...filters, q: "", country: "", page: 1 })}
               className="text-sm underline hover:text-gray-600 dark:hover:text-gray-300"
             >
               Clear
@@ -96,6 +106,19 @@ const InquiryFilters = ({ filters, counts, countries }: Props) => {
           )}
         </div>
       </form>
+
+      {/* Dates only come from the stats page links: show them, with a way out */}
+      {(filters.from || filters.to) && (
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          Dates: {dateText(filters.from, filters.to)} ·{" "}
+          <Link
+            href={inquiryListHref({ ...filters, from: "", to: "", page: 1 })}
+            className="underline hover:text-gray-900 dark:hover:text-gray-200"
+          >
+            Clear dates
+          </Link>
+        </p>
+      )}
     </div>
   );
 };
