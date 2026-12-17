@@ -21,7 +21,12 @@ const PAGE_LINK =
 
 export default async function AdminInquiriesPage({ searchParams }: Props) {
   await requireAdmin();
-  const filters = parseInquiryFilters(await searchParams);
+  const params = await searchParams;
+  const filters = parseInquiryFilters(params);
+
+  // ?deleted=<number> after deleting an inquiry (only digits are shown)
+  const deletedId =
+    typeof params.deleted === "string" && /^\d{1,12}$/.test(params.deleted) ? params.deleted : null;
 
   const [{ inquiries, counts, page, pageCount }, countries] = await Promise.all([
     getInquiryList(filters),
@@ -45,6 +50,12 @@ export default async function AdminInquiriesPage({ searchParams }: Props) {
         {counts.all} {counts.all === 1 ? "inquiry" : "inquiries"}
         {searching && " match this search"} · {counts.new} new
       </p>
+
+      {deletedId && (
+        <p role="status" className="mt-6 rounded bg-green-50 px-4 py-3 text-sm text-green-800 dark:bg-green-900/30 dark:text-green-300">
+          Inquiry #{deletedId} was deleted.
+        </p>
+      )}
 
       <div className="mt-6">
         <InquiryFilters filters={filters} counts={counts} countries={countries} />

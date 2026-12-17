@@ -1,11 +1,13 @@
 "use server"; // Runs ONLY on the server
 
-// Admin inquiry changes: status and owner notes. Nothing else can be changed.
+// Admin inquiry changes: status, owner notes, and deleting an inquiry.
+// What the buyer sent can't be changed.
 // Two locks on every change:
 //   1. requireAdmin() here (not logged in / not admin → sent away)
-//   2. the database rules (008_admin_inquiry_rules.sql) only let admins
-//      change these two columns
+//   2. the database rules (008 and 010 in supabase/sql) only let admins
+//      change these two columns, or delete
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/admin";
 import { isInquiryStatus, OWNER_NOTES_MAX } from "@/lib/inquiry-status";
 import { createClient } from "@/lib/supabase/server";
@@ -90,4 +92,34 @@ export async function updateInquiryNotes(
 
   // Empty box = no notes
   return saveInquiry(inquiryId, { owner_notes: notes === "" ? null : notes });
+}
+
+// ---------- Delete ----------
+
+// Deletes the inquiry for good (its products go with it: on delete cascade),
+// then goes back to the list. The button asks "are you sure?" first.
+export async function deleteInquiry(inquiryId: number) {
+  await requireAdmin();
+  if (!isValidId(inquiryId)) return;
+
+  const supabase = await createClient();
+
+  // .select("id"): an empty result = nothing was deleted (already gone,
+  // or the database rules refused)
+  const { data, error } = await supabase
+    .from("inquiries")
+    .delete()
+    .eq("id", inquiryId)
+    .select("id");
+
+  if (error) {
+    console.error("Admin inquiry delete failed", error.code, error.message);
+    throw new Error("Could not delete the inquiry");
+  }
+
+  // The list, its counts and the stats all change
+  revalidatePath("/admin", "layout");
+
+  // ?deleted=<number> shows "Inquiry #<number> was deleted." on the list
+  redirect(data && data.length > 0 ? `/admin/inquiries?deleted=${inquiryId}` : "/admin/inquiries");
 }
