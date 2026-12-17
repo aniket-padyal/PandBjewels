@@ -1,15 +1,17 @@
 // Green "Ask on WhatsApp" button: opens a chat with the business,
-// with a message about this product already typed in.
+// with a message already typed in (about a product, or any message).
 // Shows nothing when no WhatsApp number is set (NEXT_PUBLIC_WHATSAPP_NUMBER).
 import { productWhatsAppMessage, whatsappLink } from "@/lib/whatsapp";
 import type { Product } from "@/types/product";
 
-type Props = {
-  product: Pick<Product, "name" | "product_code" | "slug" | "moq" | "lot_size">;
-};
+// Either a product (product page: the message names it) or a ready message
+// (e.g. the Contact page)
+type Props =
+  | { product: Pick<Product, "name" | "product_code" | "slug" | "moq" | "lot_size">; message?: never }
+  | { message: string; product?: never };
 
-const WhatsAppButton = ({ product }: Props) => {
-  const href = whatsappLink(productWhatsAppMessage(product));
+const WhatsAppButton = ({ product, message }: Props) => {
+  const href = whatsappLink(product ? productWhatsAppMessage(product) : message);
   if (!href) return null;
 
   return (

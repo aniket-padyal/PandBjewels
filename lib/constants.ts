@@ -3,7 +3,7 @@ import type { CategoryItem, DemoProduct, NavItem, WhyItem } from "@/types";
 const NAVBAR: NavItem[] = [
   { id: 1, label: "Work", href: "#" },
   { id: 2, label: "Catalogue", href: "/products" },
-  { id: 3, label: "About", href: "#" },
+  { id: 3, label: "About", href: "/about" },
   // No "Inquiry basket" here: the basket icon next to the menu button is on every page
 ];
 
