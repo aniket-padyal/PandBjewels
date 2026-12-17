@@ -126,7 +126,7 @@ Never start the next step on your own.
 ### Trust and launch
 
 - [x] 16. Trust pages: About (real workshop photos), sample policy, how to order, contact, privacy policy, terms. _Done when:_ all pages are linked from the footer.
-- [ ] 17. Polish: SEO basics (titles, meta, Open Graph images for WhatsApp sharing, sitemap), loading and error states, mobile testing. _Done when:_ Lighthouse mobile score is good and pages look right on a phone.
+- [x] 17. Polish: SEO basics (titles, meta, Open Graph images for WhatsApp sharing, sitemap), loading and error states, mobile testing. _Done when:_ Lighthouse mobile score is good and pages look right on a phone.
 - [ ] 18. Deploy to Vercel, set production env variables, connect domain, send one real test inquiry end to end. _Done when:_ a real inquiry reaches the owner's email and appears in admin.
 
 ### Phase 2 (only after the owner has real buyers, do not start before)
@@ -141,4 +141,4 @@ Never start the next step on your own.
 
 ## Current step
 
-Step: 17 (update this line as we progress)
+Step: 18 (update this line as we progress)
