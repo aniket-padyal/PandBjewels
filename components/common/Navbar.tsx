@@ -42,16 +42,39 @@ const Navbar = ({ light = false }: Props) => {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen]);
 
+  // Homepage only: has the visitor scrolled past the hero photos?
+  // Below the hero the page is light, so the cream logo would be invisible:
+  // the bar then switches to the same light style as the other pages.
+  const [pastHero, setPastHero] = useState(false);
+
+  useEffect(() => {
+    if (light) return; // light pages are always light, nothing to watch
+
+    // The hero is one screen tall. 88 = the bar's height, so the bar
+    // changes just as its bottom edge leaves the photos.
+    const check = () => setPastHero(window.scrollY > window.innerHeight - 88);
+    check(); // also right away (e.g. page reloaded halfway down)
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+  }, [light]);
+
+  // Use the light style on light pages, and on the homepage below the hero
+  const solid = light || pastHero;
+
   // How many products are in the inquiry basket (0 while the page first loads)
   const basketCount = useBasket().items.length;
 
   // The count bubble: dark on the light bar, cream on the homepage's dark photos
-  const badgeColours = light
+  const badgeColours = solid
     ? "bg-gray-900 text-white dark:bg-[#E8E2D0] dark:text-gray-900"
     : "bg-[#E8E2D0] text-gray-900";
 
   // Text colour of the bar (logo, basket icon)
-  const barText = light ? "text-gray-900 dark:text-[#E8E2D0]" : "text-[#E8E2D0]";
+  const barText = solid ? "text-gray-900 dark:text-[#E8E2D0]" : "text-[#E8E2D0]";
 
   // The see-through blurred background of the light bar. It lives on its OWN
   // layer behind the bar (see below), not on the bar itself: a blur turns the
@@ -75,11 +98,16 @@ const Navbar = ({ light = false }: Props) => {
       {/* The bar: logo + menu button. py-5 = 20px above and below (bar ≈ 88px tall).
           If you change this, also change pt-28 in app/products/layout.tsx and the
           menu card's top/origin below. */}
-      <div className={`relative flex justify-between items-center px-4 sm:px-8 py-5 ${barText}`}>
-        {/* Blurred background layer (light pages only). It comes FIRST, and the
-            logo and button are `relative`, so the browser draws them on top of it
-            (otherwise the logo would be blurred too). */}
-        {light && <div aria-hidden="true" className={`absolute inset-0 ${barBackground}`} />}
+      <div className={`relative flex justify-between items-center px-4 sm:px-8 py-5 transition-colors duration-300 ${barText}`}>
+        {/* Blurred background layer (shown when `solid`; it fades in on the homepage).
+            It comes FIRST, and the logo and button are `relative`, so the browser
+            draws them on top of it (otherwise the logo would be blurred too). */}
+        <div
+          aria-hidden="true"
+          className={`absolute inset-0 transition-opacity duration-300 ${barBackground} ${
+            solid ? "opacity-100" : "opacity-0"
+          }`}
+        />
 
         <div className="nav-logo relative">
           <Link href="/" onClick={close}>

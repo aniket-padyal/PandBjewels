@@ -2,12 +2,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import InfoPage from "@/components/info/InfoPage";
+import { pageMetadata } from "@/lib/seo";
 import { BUSINESS, SAMPLES } from "@/lib/business-info";
 
-export const metadata: Metadata = {
-  title: `Sample policy | ${BUSINESS.name}`,
+export const metadata: Metadata = pageMetadata({
+  title: "Sample policy",
   description: `How to order samples from ${BUSINESS.name} before placing a wholesale order.`,
-};
+  path: "/sample-policy",
+});
 
 export default function SamplePolicyPage() {
   return (

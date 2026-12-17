@@ -1,4 +1,4 @@
-import type { CategoryItem, DemoProduct, NavItem, WhyItem } from "@/types";
+import type { DemoProduct, NavItem, WhyItem } from "@/types";
 
 const NAVBAR: NavItem[] = [
   { id: 1, label: "Work", href: "#" },
@@ -19,24 +19,6 @@ const whyDiscription: WhyItem[] = [
   {
     heading: "03. Timeless Style",
     info: "Timeless elegance with a modern twist.",
-  },
-];
-
-const category: CategoryItem[] = [
-  // {
-  //   imgLink:
-  //     "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaJhCJ5Wj6TKyRCZv7Xc3ildCIwi1EW21rJryJfro_Xg&s=10",
-  //   heading: "Earings",
-  // },
-  {
-    imgLink:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3kJlSb21r6T4j4AA4SiQ__Km0Qys2-xGlPpmOLBQe3Q&s=10",
-    heading: "Necklace",
-  },
-  {
-    imgLink:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRRq0UAd4hAecgB6vCWLJnYnmshfQ52_USxg0WvlAtlFA&s=10",
-    heading: "Kanthi Mal",
   },
 ];
 
@@ -408,4 +390,4 @@ const PRODUCTS: DemoProduct[] = [
   },
 ];
 
-export { NAVBAR, PRODUCTS, whyDiscription, category };
+export { NAVBAR, PRODUCTS, whyDiscription };

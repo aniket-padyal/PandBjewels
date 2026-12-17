@@ -62,7 +62,8 @@ const Footer = () => {
         ))}
       </div>
 
-      <div className="border-t border-gray-700 py-4 text-center text-sm text-gray-500">
+      {/* text-gray-400: light enough to read on the dark footer (contrast check) */}
+      <div className="border-t border-gray-700 py-4 text-center text-sm text-gray-400">
         © {new Date().getFullYear()} {BUSINESS.legalName}. All rights reserved.
       </div>
     </footer>

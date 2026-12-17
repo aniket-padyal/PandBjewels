@@ -15,12 +15,6 @@ export type WhyItem = {
   info: string;
 };
 
-// One card in the "Shop by category" section
-export type CategoryItem = {
-  imgLink: string;
-  heading: string;
-};
-
 // TEMPORARY demo product (hard-coded data in lib/constants.ts).
 // The real Product type (MOQ, lot size, price range...) comes in Step 3 with the database.
 export type DemoProduct = {

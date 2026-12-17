@@ -7,6 +7,11 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
   : null;
 
 const nextConfig: NextConfig = {
+  // Put the title, description and share-preview tags in the page's <head>
+  // straight away, for EVERY visitor (Google, Lighthouse, browsers), not
+  // only for the bots Next.js knows. Our pages need the same data for the
+  // page itself, so this costs almost nothing.
+  htmlLimitedBots: /.*/,
   images: {
     // next/image only shows (and resizes) photos from addresses listed here.
     // Allowed: our own site (always), and ONLY the product-images bucket of

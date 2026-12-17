@@ -3,7 +3,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Admin | Ani e&i",
+  title: "Admin", // " | Ani e&i" is added by the main layout
   // Tell Google & co. not to list any admin page
   robots: { index: false, follow: false },
 };

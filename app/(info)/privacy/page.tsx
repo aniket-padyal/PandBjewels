@@ -7,12 +7,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import InfoPage from "@/components/info/InfoPage";
+import { pageMetadata } from "@/lib/seo";
 import { BUSINESS, CONTACT_EMAIL } from "@/lib/business-info";
 
-export const metadata: Metadata = {
-  title: `Privacy policy | ${BUSINESS.name}`,
+export const metadata: Metadata = pageMetadata({
+  title: "Privacy policy",
   description: `How ${BUSINESS.name} collects, uses and protects your personal data.`,
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   const contact = CONTACT_EMAIL ? (

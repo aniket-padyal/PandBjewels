@@ -27,6 +27,7 @@ async function refreshPages(productId: number) {
   revalidatePath(`/admin/products/${productId}`);
   revalidatePath("/admin/products");
   revalidatePath("/products");
+  revalidatePath("/"); // homepage photos (Shop by category, New arrivals)
   if (data?.slug) revalidatePath(`/products/${data.slug}`);
 }
 

@@ -3,8 +3,10 @@
 import type { Metadata } from "next";
 import BasketView from "@/components/basket/BasketView";
 
+// Each visitor's basket is different, so search engines shouldn't list it
 export const metadata: Metadata = {
-  title: "Inquiry basket | Ani-e&i",
+  title: "Inquiry basket",
+  robots: { index: false, follow: true },
 };
 
 export default function BasketPage() {

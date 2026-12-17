@@ -3,6 +3,9 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Inter } from "next/font/google";
 import "./globals.css";
+import { BUSINESS } from "@/lib/business-info";
+import { SITE_DESCRIPTION } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 
 // next/font downloads the fonts at build time and serves them from our own site
@@ -21,9 +24,27 @@ const bodyFont = Inter({
   variable: "--body-font",
 });
 
-// Page <title> and favicon (was in index.html)
+// Page <title>, description, share preview and favicon for the whole site.
+// metadataBase: turns "/products/x" into "https://www.yourdomain.com/products/x"
+// (share previews need full addresses). It comes from NEXT_PUBLIC_SITE_URL.
+// title.template: pages only give their own part ("Catalogue"), the
+// layout adds " | Ani e&i", so every tab title looks the same.
 export const metadata: Metadata = {
-  title: "Ani-e&i",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${BUSINESS.name} | Wholesale imitation jewellery`,
+    template: `%s | ${BUSINESS.name}`,
+  },
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: BUSINESS.name,
+    locale: "en_IN",
+    url: "/",
+    title: `${BUSINESS.name} | Wholesale imitation jewellery`,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image" },
   icons: { icon: "/diamond.png" },
 };
 

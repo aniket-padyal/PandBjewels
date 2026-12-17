@@ -32,8 +32,9 @@ const ProductGallery = ({ images, productName }: Props) => {
           src={current.image_url}
           alt={current.alt_text ?? productName}
           fill
-          // At the top of the page, so load it straight away (not lazy)
-          loading="eager"
+          // At the top of the page: the browser starts downloading it first
+          // (preload), before the rest of the page
+          preload
           // Full width on phones, about half the screen on laptops
           sizes="(max-width: 768px) 100vw, 50vw"
           className="object-cover"

@@ -5,12 +5,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import InfoPage from "@/components/info/InfoPage";
+import { pageMetadata } from "@/lib/seo";
 import { BUSINESS, BUSINESS_PHOTOS } from "@/lib/business-info";
 
-export const metadata: Metadata = {
-  title: `About us | ${BUSINESS.name}`,
+export const metadata: Metadata = pageMetadata({
+  title: "About us",
   description: `${BUSINESS.name} is an imitation jewellery wholesaler in ${BUSINESS.city}, ${BUSINESS.country}, supplying shops and resellers in bulk lots since ${BUSINESS.since}.`,
-};
+  path: "/about",
+});
 
 export default function AboutPage() {
   const years = new Date().getFullYear() - BUSINESS.since;
