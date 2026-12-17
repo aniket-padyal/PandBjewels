@@ -28,7 +28,7 @@ export default async function AdminInquiriesPage({ searchParams }: Props) {
     getInquiryCountries(),
   ]);
 
-  const searching = filters.q !== "" || filters.country !== "";
+  const searching = filters.q !== "" || filters.country !== "" || filters.from !== "" || filters.to !== "";
   const emptyText = searching
     ? "No inquiries match this search."
     : filters.status

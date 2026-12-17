@@ -3,6 +3,7 @@
 // 008_admin_inquiry_rules.sql let ONLY admins read inquiries.
 // Pages using this must call requireAdmin() first.
 import "server-only";
+import { addDays, isDateText, startOfDayInIndia } from "@/lib/india-dates";
 import { isInquiryStatus } from "@/lib/inquiry-status";
 import { createClient } from "@/lib/supabase/server";
 import type {
@@ -41,11 +42,16 @@ export function parseInquiryFilters(params: Record<string, string | string[] | u
 
   const status = first("status");
   const page = Number(first("page"));
+  const from = first("from").trim();
+  const to = first("to").trim();
 
   return {
     status: isInquiryStatus(status) ? status : "",
     q: cleanSearchText(first("q")),
     country: first("country").trim().slice(0, 60),
+    // Not a real date → ignored
+    from: isDateText(from) ? from : "",
+    to: isDateText(to) ? to : "",
     page: Number.isInteger(page) && page >= 1 && page <= 100000 ? page : 1,
   };
 }
@@ -57,6 +63,8 @@ export function inquiryListHref(filters: InquiryListFilters): string {
   if (filters.status) params.set("status", filters.status);
   if (filters.q) params.set("q", filters.q);
   if (filters.country) params.set("country", filters.country);
+  if (filters.from) params.set("from", filters.from);
+  if (filters.to) params.set("to", filters.to);
   if (filters.page > 1) params.set("page", String(filters.page));
   const query = params.toString();
   return query ? `/admin/inquiries?${query}` : "/admin/inquiries";
@@ -86,6 +94,10 @@ function filteredInquiries(
   let query = supabase.from("inquiries").select(columns, { count: "exact", head });
   if (status) query = query.eq("status", status);
   if (filters.country) query = query.eq("country", filters.country);
+  // Dates count in Indian time, the same way as the stats page:
+  // from 00:00 on `from` up to (not including) 00:00 on the day after `to`
+  if (filters.from) query = query.gte("created_at", startOfDayInIndia(filters.from));
+  if (filters.to) query = query.lt("created_at", startOfDayInIndia(addDays(filters.to, 1)));
   const search = searchFilter(filters.q);
   if (search) query = query.or(search);
   return query;

@@ -22,6 +22,15 @@ export const STATUS_BADGE_CLASSES: Record<InquiryStatus, string> = {
   lost: "bg-gray-200 text-gray-700 dark:bg-white/10 dark:text-gray-300",
 };
 
+// Stronger colours for the small dot on the stats tiles (a pale dot is hard to see)
+export const STATUS_DOT_CLASSES: Record<InquiryStatus, string> = {
+  new: "bg-blue-600 dark:bg-blue-400",
+  contacted: "bg-amber-500 dark:bg-amber-400",
+  sample_sent: "bg-purple-600 dark:bg-purple-400",
+  won: "bg-green-600 dark:bg-green-400",
+  lost: "bg-gray-500 dark:bg-gray-400",
+};
+
 // Is this text one of the five statuses? (for values from forms and web addresses)
 export function isInquiryStatus(value: unknown): value is InquiryStatus {
   return typeof value === "string" && (INQUIRY_STATUSES as string[]).includes(value);

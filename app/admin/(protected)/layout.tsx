@@ -7,6 +7,7 @@
 // page change, so it must never be the only lock.
 import Link from "next/link";
 import { logOut } from "@/app/admin/actions";
+import ThemeToggle from "@/components/common/ThemeToggle";
 import { requireAdmin } from "@/lib/auth/admin";
 
 export default async function ProtectedAdminLayout({
@@ -23,6 +24,7 @@ export default async function ProtectedAdminLayout({
           </Link>
           <div className="flex items-center gap-4 text-sm">
             <span className="hidden text-gray-600 dark:text-gray-400 sm:inline">{admin.email}</span>
+            <ThemeToggle />
             <form action={logOut}>
               <button
                 type="submit"

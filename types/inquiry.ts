@@ -49,6 +49,8 @@ export type InquiryListFilters = {
   status: InquiryStatus | ""; // "" = all
   q: string; // search text
   country: string; // "" = all
+  from: string; // "YYYY-MM-DD" (Indian time), "" = no start date (links from the stats page)
+  to: string; // "YYYY-MM-DD", "" = no end date
   page: number; // 1, 2, 3…
 };
 
