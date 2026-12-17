@@ -4,7 +4,7 @@ const NAVBAR: NavItem[] = [
   { id: 1, label: "Work", href: "#" },
   { id: 2, label: "Catalogue", href: "/products" },
   { id: 3, label: "About", href: "#" },
-  { id: 4, label: "Inquiry basket", href: "/basket" },
+  // No "Inquiry basket" here: the basket icon next to the menu button is on every page
 ];
 
 const whyDiscription: WhyItem[] = [

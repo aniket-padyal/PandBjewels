@@ -179,8 +179,8 @@ const Navbar = ({ light = false }: Props) => {
           ))}
         </ul>
 
-        {/* Light / dark mode switch, under a thin line */}
-        <div className="mx-6 border-t border-black/10 dark:border-white/10 pt-2 pb-4">
+        {/* Light / dark mode switch, under the links */}
+        <div className="mx-6 pt-2 pb-4">
           <ThemeToggle />
         </div>
       </nav>
