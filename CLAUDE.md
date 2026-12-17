@@ -127,7 +127,11 @@ Never start the next step on your own.
 
 - [x] 16. Trust pages: About (real workshop photos), sample policy, how to order, contact, privacy policy, terms. _Done when:_ all pages are linked from the footer.
 - [x] 17. Polish: SEO basics (titles, meta, Open Graph images for WhatsApp sharing, sitemap), loading and error states, mobile testing. _Done when:_ Lighthouse mobile score is good and pages look right on a phone.
-- [ ] 18. Deploy to Vercel, set production env variables, connect domain, send one real test inquiry end to end. _Done when:_ a real inquiry reaches the owner's email and appears in admin.
+- [x] 18. Deploy to Vercel, set production env variables, connect domain, send one real test inquiry end to end. _Done when:_ a real inquiry reaches the owner's email and appears in admin.
+  - Live at https://pand-bjewels.vercel.app (Mumbai region, `vercel.json`).
+  - **Domain later:** no own domain yet. Owner alerts work through a Resend account made with the owner's Gmail (its key is only in Vercel).
+    Still to do when a domain is bought: connect it in Vercel, verify it in Resend, switch `EMAIL_FROM` to it (then buyers get the "we received your inquiry" email), and update `NEXT_PUBLIC_SITE_URL` in Vercel and Supabase.
+  - **Also still to do before sharing with real buyers:** real business details in `lib/business-info.ts` (then `BUSINESS_INFO_IS_DRAFT = false`), business photos, and a lawyer/CA check of the privacy policy and terms.
 
 ### Phase 2 (only after the owner has real buyers, do not start before)
 
@@ -141,4 +145,4 @@ Never start the next step on your own.
 
 ## Current step
 
-Step: 18 (update this line as we progress)
+Step: Steps 1–18 done; Phase 2 waits for real buyers. Open launch tasks: see the notes under step 18 (update this line as we progress)
