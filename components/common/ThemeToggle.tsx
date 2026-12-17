@@ -8,8 +8,7 @@
 // React state. The server doesn't know the visitor's theme, so state could
 // make the server HTML and the browser HTML differ (a "hydration error").
 // CSS always shows the right one, from the very first frame.
-import { useEffect } from "react";
-import { applyTheme, getCurrentTheme, hasSavedTheme } from "@/lib/theme";
+import { applyTheme, getCurrentTheme } from "@/lib/theme";
 
 const MOON = (
   <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current stroke-2">
@@ -28,17 +27,8 @@ const SUN = (
 );
 
 const ThemeToggle = () => {
-  // Visitor hasn't chosen yet → follow their phone/computer live
-  // (e.g. the phone switches to dark mode at sunset).
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => {
-      if (!hasSavedTheme()) applyTheme(media.matches ? "dark" : "light", false);
-    };
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, []);
-
+  // Tapping switches the theme and remembers it for next visits.
+  // (No saved choice = light mode, see lib/theme.ts.)
   function toggle() {
     applyTheme(getCurrentTheme() === "dark" ? "light" : "dark", true);
   }
